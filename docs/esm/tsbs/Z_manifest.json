@@ -1,0 +1,590 @@
+[
+ {
+  "i": 0,
+  "ref": "NTB19033",
+  "title": "ICC Inop and AEB/FEB Light ON, Radar Obstruction Message with C1A16/C2582",
+  "file": "00_NTB19033_ICC_Inop_and_AEB_FEB_Light_ON_Radar_Obstruction_Message_with_C1A16_C2582.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/B/1YB25.PDF"
+ },
+ {
+  "i": 1,
+  "ref": "TECHTALK",
+  "title": "LenZ Hands-Free Real Time TECH LINE Support",
+  "file": "01_TECHTALK_LenZ_Hands-Free_Real_Time_TECH_LINE_Support.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/Y/1XY4.PDF"
+ },
+ {
+  "i": 2,
+  "ref": "NTB23049",
+  "title": "12 Volt Battery Testing For In-Service Vehicles",
+  "file": "02_NTB23049_12_Volt_Battery_Testing_For_In-Service_Vehicles.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/U/Z/1UZ3.PDF"
+ },
+ {
+  "i": 3,
+  "ref": "TECHTALK",
+  "title": "Electronic Shifters: How to Select Neutral for Service",
+  "file": "03_TECHTALK_Electronic_Shifters_How_to_Select_Neutral_for_Service.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/V/1XV21.PDF"
+ },
+ {
+  "i": 4,
+  "ref": "NTB09022",
+  "title": "12 Volt Battery Storage and Maintenance - New Vehicles In Inventory",
+  "file": "04_NTB09022_12_Volt_Battery_Storage_and_Maintenance_-_New_Vehicles_In_Inventory.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK20.PDF"
+ },
+ {
+  "i": 5,
+  "ref": "NTB23053",
+  "title": "Silicone-Based Lubricant Or Grease Can Damage Electrical Components",
+  "file": "05_NTB23053_Silicone-Based_Lubricant_Or_Grease_Can_Damage_Electrical_Components.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/V/1XV30.PDF"
+ },
+ {
+  "i": 6,
+  "ref": "TECHTALK",
+  "title": "Diagnosing Fluid Leaks",
+  "file": "06_TECHTALK_Diagnosing_Fluid_Leaks.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/S/1TS8.PDF"
+ },
+ {
+  "i": 7,
+  "ref": "NTB17076",
+  "title": "Wiper System And Pre-Delivery Inspection",
+  "file": "07_NTB17076_Wiper_System_And_Pre-Delivery_Inspection.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/P/1VP12.PDF"
+ },
+ {
+  "i": 8,
+  "ref": "TECHTALK",
+  "title": "CONSULT Operation Manual in ASIST",
+  "file": "08_TECHTALK_CONSULT_Operation_Manual_in_ASIST.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/X/1SX25.PDF"
+ },
+ {
+  "i": 9,
+  "ref": "NTB99060",
+  "title": "Paint Swell/Stain/Spot Under Paint Guard Film",
+  "file": "09_NTB99060_Paint_Swell_Stain_Spot_Under_Paint_Guard_Film.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/V/1XV19.PDF"
+ },
+ {
+  "i": 10,
+  "ref": "NTB23010",
+  "title": "Door Glass Binds When Rolling Up or Down",
+  "file": "10_NTB23010_Door_Glass_Binds_When_Rolling_Up_or_Down.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/S/1XS25.PDF"
+ },
+ {
+  "i": 11,
+  "ref": "NTB16003",
+  "title": "Intelligent Key Replacement or Swapping Between Vehicles",
+  "file": "11_NTB16003_Intelligent_Key_Replacement_or_Swapping_Between_Vehicles.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/U/H/1UH18.PDF"
+ },
+ {
+  "i": 12,
+  "ref": "NTB23041",
+  "title": "Paint Contamination",
+  "file": "12_NTB23041_Paint_Contamination.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/M/1XM17.PDF"
+ },
+ {
+  "i": 13,
+  "ref": "TECHTALK",
+  "title": "TPMS Sensor Best Practices",
+  "file": "13_TECHTALK_TPMS_Sensor_Best_Practices.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/X/1WX2.PDF"
+ },
+ {
+  "i": 14,
+  "ref": "TECHTALK",
+  "title": "Harness Repair Kit",
+  "file": "14_TECHTALK_Harness_Repair_Kit.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK20.PDF"
+ },
+ {
+  "i": 15,
+  "ref": "TECHTALK",
+  "title": "The Benefits and Usage of Automotive Oscilloscopes in Vehicle Diagnostics",
+  "file": "15_TECHTALK_The_Benefits_and_Usage_of_Automotive_Oscilloscopes_in_Vehicle_Diagnostics.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/H/1XH17.PDF"
+ },
+ {
+  "i": 16,
+  "ref": "TECHTALK",
+  "title": "Touchscreen Display Proper Care",
+  "file": "16_TECHTALK_Touchscreen_Display_Proper_Care.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/P/1XP14.PDF"
+ },
+ {
+  "i": 17,
+  "ref": "TECHTALK",
+  "title": "A/C Compressor Diagnostics",
+  "file": "17_TECHTALK_A_C_Compressor_Diagnostics.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/J/1SJ30.PDF"
+ },
+ {
+  "i": 18,
+  "ref": "NTB12055",
+  "title": "Clicking Noise from Front or Rear Axle During Take-Off/Acceleration",
+  "file": "18_NTB12055_Clicking_Noise_from_Front_or_Rear_Axle_During_Take-Off_Acceleration.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/F/1YF34.PDF"
+ },
+ {
+  "i": 19,
+  "ref": "TECHTALK",
+  "title": "Summer-Blend vs. Winter-Blend Gasoline",
+  "file": "19_TECHTALK_Summer-Blend_vs._Winter-Blend_Gasoline.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/A/1TA14.PDF"
+ },
+ {
+  "i": 20,
+  "ref": "TECHTALK",
+  "title": "Infotainment Software Update Utility",
+  "file": "20_TECHTALK_Infotainment_Software_Update_Utility.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/Y/1XY1.PDF"
+ },
+ {
+  "i": 21,
+  "ref": "NTB18004",
+  "title": "Reduced Vehicle Load Capacity Label (Regulatory Requirement)",
+  "file": "21_NTB18004_Reduced_Vehicle_Load_Capacity_Label_Regulatory_Requirement.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/T/1VT39.PDF"
+ },
+ {
+  "i": 22,
+  "ref": "NTB10077",
+  "title": "ABS Self Check Noise",
+  "file": "22_NTB10077_ABS_Self_Check_Noise.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/F/1XF25.PDF"
+ },
+ {
+  "i": 23,
+  "ref": "TECHTALK",
+  "title": "Updated TSB Format for Reprogramming Tasks",
+  "file": "23_TECHTALK_Updated_TSB_Format_for_Reprogramming_Tasks.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/O/1WO14.PDF"
+ },
+ {
+  "i": 24,
+  "ref": "TECHTALK",
+  "title": "Introducing the Technical Service Bulletin (TSB) Feedback Form",
+  "file": "24_TECHTALK_Introducing_the_Technical_Service_Bulletin_TSB_Feedback_Form.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Q/O/1QO39.PDF"
+ },
+ {
+  "i": 25,
+  "ref": "NTB17019",
+  "title": "Window Glass Warranty Information",
+  "file": "25_NTB17019_Window_Glass_Warranty_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Z/1WZ20.PDF"
+ },
+ {
+  "i": 26,
+  "ref": "NTB23082",
+  "title": "Voluntary Safety Recall Campaign 2023-2024 Z; Left Front Bumper Clip",
+  "file": "26_NTB23082_Voluntary_Safety_Recall_Campaign_2023-2024_Z_Left_Front_Bumper_Clip.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/B/1YB26.PDF"
+ },
+ {
+  "i": 27,
+  "ref": "NTB03074",
+  "title": "Exterior Lamp Fogging",
+  "file": "27_NTB03074_Exterior_Lamp_Fogging.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/R/F/1RF31.PDF"
+ },
+ {
+  "i": 28,
+  "ref": "NTB13097",
+  "title": "EVAP Leak DTC P0442, P0455, P0456 Information",
+  "file": "28_NTB13097_EVAP_Leak_DTC_P0442_P0455_P0456_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/I/1VI27.PDF"
+ },
+ {
+  "i": 29,
+  "ref": "NTB00033",
+  "title": "Brake Noise/Judder/Pedal Feel Diagnosis and Repair",
+  "file": "29_NTB00033_Brake_Noise_Judder_Pedal_Feel_Diagnosis_and_Repair.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/A/1YA34.PDF"
+ },
+ {
+  "i": 30,
+  "ref": "NTB24028",
+  "title": "DTC P0101 Stored In The ECM",
+  "file": "30_NTB24028_DTC_P0101_Stored_In_The_ECM.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/X/1XX15.PDF"
+ },
+ {
+  "i": 31,
+  "ref": "NTB22101",
+  "title": "Drive Shaft Boot Service Information",
+  "file": "31_NTB22101_Drive_Shaft_Boot_Service_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/L/1XL36.PDF"
+ },
+ {
+  "i": 32,
+  "ref": "TECHTALK",
+  "title": "CONSULT Steering Angle Signal Data Reminder",
+  "file": "32_TECHTALK_CONSULT_Steering_Angle_Signal_Data_Reminder.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/I/1YI14.PDF"
+ },
+ {
+  "i": 33,
+  "ref": "NTB21038",
+  "title": "Diagnosing Software vs. Hardware AV Issues",
+  "file": "33_NTB21038_Diagnosing_Software_vs._Hardware_AV_Issues.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/A/1TA32.PDF"
+ },
+ {
+  "i": 34,
+  "ref": "NTB23026",
+  "title": "Silicone Lubricant can Damage Brake Switch",
+  "file": "34_NTB23026_Silicone_Lubricant_can_Damage_Brake_Switch.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/L/1XL18.PDF"
+ },
+ {
+  "i": 35,
+  "ref": "NTB10066",
+  "title": "CAN Communication Codes - Diagnostic Tips and Guidelines",
+  "file": "35_NTB10066_CAN_Communication_Codes_-_Diagnostic_Tips_and_Guidelines.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/W/1SW33.PDF"
+ },
+ {
+  "i": 36,
+  "ref": "NTB22046",
+  "title": "Removing Swirls from Nissan Paint",
+  "file": "36_NTB22046_Removing_Swirls_from_Nissan_Paint.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/Q/1XQ8.PDF"
+ },
+ {
+  "i": 37,
+  "ref": "TECHTALK",
+  "title": "''New and Improved'' - TechMate Tools and Equip. Program",
+  "file": "37_TECHTALK_New_and_Improved_-_TechMate_Tools_and_Equip._Program.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK21.PDF"
+ },
+ {
+  "i": 38,
+  "ref": "TECHTALK",
+  "title": "ASIST on the Internet",
+  "file": "38_TECHTALK_ASIST_on_the_Internet.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/N/1WN17.PDF"
+ },
+ {
+  "i": 39,
+  "ref": "NTB13028",
+  "title": "Removing Foreign Material from the Window Glass",
+  "file": "39_NTB13028_Removing_Foreign_Material_from_the_Window_Glass.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/Y/1TY5.PDF"
+ },
+ {
+  "i": 40,
+  "ref": "NTB09081",
+  "title": "Windshield Cracking",
+  "file": "40_NTB09081_Windshield_Cracking.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/J/1SJ30.PDF"
+ },
+ {
+  "i": 41,
+  "ref": "TECHTALK",
+  "title": "Tech Bits: Wiring Harness Repair (HRK Mobile App)",
+  "file": "41_TECHTALK_Tech_Bits_Wiring_Harness_Repair_HRK_Mobile_App.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/M/1YM28.PDF"
+ },
+ {
+  "i": 42,
+  "ref": "TECHTALK",
+  "title": "Pinging or Knocking Engine Noise When Accelerating",
+  "file": "42_TECHTALK_Pinging_or_Knocking_Engine_Noise_When_Accelerating.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/F/1YF34.PDF"
+ },
+ {
+  "i": 43,
+  "ref": "TECHTALK",
+  "title": "Battery Diagnostics and Inspection",
+  "file": "43_TECHTALK_Battery_Diagnostics_and_Inspection.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/A/1YA33.PDF"
+ },
+ {
+  "i": 44,
+  "ref": "NTB10112",
+  "title": "Brake Rotor Care During New Vehicle Storage",
+  "file": "44_NTB10112_Brake_Rotor_Care_During_New_Vehicle_Storage.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/A/1TA14.PDF"
+ },
+ {
+  "i": 45,
+  "ref": "NTB17082",
+  "title": "DTC P0456 Caused By EVAP Leak At Vent Control Valve O-Ring",
+  "file": "45_NTB17082_DTC_P0456_Caused_By_EVAP_Leak_At_Vent_Control_Valve_O-Ring.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/P/1VP21.PDF"
+ },
+ {
+  "i": 46,
+  "ref": "TECHTALK",
+  "title": "2024 Oil Filter Applications",
+  "file": "46_TECHTALK_2024_Oil_Filter_Applications.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/Y/1XY1.PDF"
+ },
+ {
+  "i": 47,
+  "ref": "TECHTALK",
+  "title": "Magnetic Wireless Charger: Convenience Meets Intelligent Design",
+  "file": "47_TECHTALK_Magnetic_Wireless_Charger_Convenience_Meets_Intelligent_Design.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/M/1YM26.PDF"
+ },
+ {
+  "i": 48,
+  "ref": "NTB11096",
+  "title": "iPod/iPhone Issues Using Vehicle USB Interface",
+  "file": "48_NTB11096_iPod_iPhone_Issues_Using_Vehicle_USB_Interface.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/N/1TN36.PDF"
+ },
+ {
+  "i": 49,
+  "ref": "TECHTALK",
+  "title": "Staked Axle Nut Removal: Tools, Techniques, and Tips",
+  "file": "49_TECHTALK_Staked_Axle_Nut_Removal_Tools_Techniques_and_Tips.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/D/1YD20.PDF"
+ },
+ {
+  "i": 50,
+  "ref": "NTB22027",
+  "title": "DTC B2E01-96 (Internal Battery) Stored as Current in IVC",
+  "file": "50_NTB22027_DTC_B2E01-96_Internal_Battery_Stored_as_Current_in_IVC.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/F/1XF25.PDF"
+ },
+ {
+  "i": 51,
+  "ref": "NTB24047",
+  "title": "Voluntary Safety Recall Camp 2023-2024 Z Front Bumper Fascia Sub-Harness",
+  "file": "51_NTB24047_Voluntary_Safety_Recall_Camp_2023-2024_Z_Front_Bumper_Fascia_Sub-Harness.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/A/1YA18.PDF"
+ },
+ {
+  "i": 52,
+  "ref": "NTB20029",
+  "title": "Telematics (IVC) Service Information",
+  "file": "52_NTB20029_Telematics_IVC_Service_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/O/1WO14.PDF"
+ },
+ {
+  "i": 53,
+  "ref": "TECHTALK",
+  "title": "Adaptive Shift Control",
+  "file": "53_TECHTALK_Adaptive_Shift_Control.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK19.PDF"
+ },
+ {
+  "i": 54,
+  "ref": "NTB01032",
+  "title": "New Paint Guard Film Removal Information",
+  "file": "54_NTB01032_New_Paint_Guard_Film_Removal_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Q/O/1QO39.PDF"
+ },
+ {
+  "i": 55,
+  "ref": "NTB10145",
+  "title": "ABS/VDC CAN Diagnosis Information",
+  "file": "55_NTB10145_ABS_VDC_CAN_Diagnosis_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/C/1TC5.PDF"
+ },
+ {
+  "i": 56,
+  "ref": "TECHTALK",
+  "title": "Drive Recorder Dual-Camera",
+  "file": "56_TECHTALK_Drive_Recorder_Dual-Camera.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Z/1WZ20.PDF"
+ },
+ {
+  "i": 57,
+  "ref": "NTB23006",
+  "title": "MIL ON With DTC P0101 And/or P010B Stored In The ECM",
+  "file": "57_NTB23006_MIL_ON_With_DTC_P0101_And_or_P010B_Stored_In_The_ECM.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/N/1XN2.PDF"
+ },
+ {
+  "i": 58,
+  "ref": "NTB13027",
+  "title": "CAN Communication - Network Diagnostic Flow Chart",
+  "file": "58_NTB13027_CAN_Communication_-_Network_Diagnostic_Flow_Chart.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/Y/1TY4.PDF"
+ },
+ {
+  "i": 59,
+  "ref": "TECHTALK",
+  "title": "Windshield Wiper Service Position",
+  "file": "59_TECHTALK_Windshield_Wiper_Service_Position.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/B/1YB26.PDF"
+ },
+ {
+  "i": 60,
+  "ref": "NTB13107",
+  "title": "Vehicle Key Not Detected/Authenticated, Engine Will Not Start",
+  "file": "60_NTB13107_Vehicle_Key_Not_Detected_Authenticated_Engine_Will_Not_Start.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/U/H/1UH33.PDF"
+ },
+ {
+  "i": 61,
+  "ref": "NTB19063",
+  "title": "Antenna Diagnostic Kit Information",
+  "file": "61_NTB19063_Antenna_Diagnostic_Kit_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/I/1WI2.PDF"
+ },
+ {
+  "i": 62,
+  "ref": "TECHTALK",
+  "title": "Wheel Mask Best Practices",
+  "file": "62_TECHTALK_Wheel_Mask_Best_Practices.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/D/1YD19.PDF"
+ },
+ {
+  "i": 63,
+  "ref": "TECHTALK",
+  "title": "Automotive Fuses and Shunts",
+  "file": "63_TECHTALK_Automotive_Fuses_and_Shunts.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/F/1YF33.PDF"
+ },
+ {
+  "i": 64,
+  "ref": "TECHTALK",
+  "title": "Paint Care Recommendations",
+  "file": "64_TECHTALK_Paint_Care_Recommendations.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/I/1XI16.PDF"
+ },
+ {
+  "i": 65,
+  "ref": "NTB16123",
+  "title": "Plastic Interior Trim Protective Covering Removal",
+  "file": "65_NTB16123_Plastic_Interior_Trim_Protective_Covering_Removal.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/I/1VI27.PDF"
+ },
+ {
+  "i": 66,
+  "ref": "TECHTALK",
+  "title": "How to Replace the Battery in an Intelligent Key Fob",
+  "file": "66_TECHTALK_How_to_Replace_the_Battery_in_an_Intelligent_Key_Fob.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/L/1XL28.PDF"
+ },
+ {
+  "i": 67,
+  "ref": "TECHTALK",
+  "title": "Inspecting for Refrigerant Leaks",
+  "file": "67_TECHTALK_Inspecting_for_Refrigerant_Leaks.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/A/1YA34.PDF"
+ },
+ {
+  "i": 68,
+  "ref": "NTB09056",
+  "title": "Accessory Wheel Locks Installation and Removal",
+  "file": "68_NTB09056_Accessory_Wheel_Locks_Installation_and_Removal.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/I/1SI9.PDF"
+ },
+ {
+  "i": 69,
+  "ref": "TECHTALK",
+  "title": "Climate Control Systems",
+  "file": "69_TECHTALK_Climate_Control_Systems.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/R/1XR40.PDF"
+ },
+ {
+  "i": 70,
+  "ref": "TECHTALK",
+  "title": "Climate Controlled and Heated Seat Systems",
+  "file": "70_TECHTALK_Climate_Controlled_and_Heated_Seat_Systems.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/R/1XR38.PDF"
+ },
+ {
+  "i": 71,
+  "ref": "NTB22103",
+  "title": "Infotainment Control Unit Replacement Service Information",
+  "file": "71_NTB22103_Infotainment_Control_Unit_Replacement_Service_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/L/1XL36.PDF"
+ },
+ {
+  "i": 72,
+  "ref": "TECHTALK",
+  "title": "Coolant Service Procedure",
+  "file": "72_TECHTALK_Coolant_Service_Procedure.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/V/1XV17.PDF"
+ },
+ {
+  "i": 73,
+  "ref": "TECHTALK",
+  "title": "NissanConnect Services Diagnostic Tool and Enrollment Confirmation",
+  "file": "73_TECHTALK_NissanConnect_Services_Diagnostic_Tool_and_Enrollment_Confirmation.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/Y/I/1YI14.PDF"
+ },
+ {
+  "i": 74,
+  "ref": "NTB10126",
+  "title": "Wheel Bearing Collision Damage",
+  "file": "74_NTB10126_Wheel_Bearing_Collision_Damage.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/T/A/1TA32.PDF"
+ },
+ {
+  "i": 75,
+  "ref": "NTB20085",
+  "title": "Telematics Control Unit Reset After Automatic Collision Notification",
+  "file": "75_NTB20085_Telematics_Control_Unit_Reset_After_Automatic_Collision_Notification.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/S/1WS37.PDF"
+ },
+ {
+  "i": 76,
+  "ref": "NTB22083",
+  "title": "Voluntary Safety Recall Campaign 2023 Z; TCM Reprogram",
+  "file": "76_NTB22083_Voluntary_Safety_Recall_Campaign_2023_Z_TCM_Reprogram.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/L/1XL18.PDF"
+ },
+ {
+  "i": 77,
+  "ref": "TECHTALK",
+  "title": "The 2023 Z",
+  "file": "77_TECHTALK_The_2023_Z.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK22.PDF"
+ },
+ {
+  "i": 78,
+  "ref": "NTB17127",
+  "title": "Intelligent Key Initialize Procedure Stops or Will Not Continue",
+  "file": "78_NTB17127_Intelligent_Key_Initialize_Procedure_Stops_or_Will_Not_Continue.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/T/1VT30.PDF"
+ },
+ {
+  "i": 79,
+  "ref": "TECHTALK",
+  "title": "What is an FQM (Field Quality Manager)?",
+  "file": "79_TECHTALK_What_is_an_FQM_Field_Quality_Manager.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/Q/1XQ8.PDF"
+ },
+ {
+  "i": 80,
+  "ref": "NTB19028",
+  "title": "Vehicle Exterior and Wheel Cleaning Information",
+  "file": "80_NTB19028_Vehicle_Exterior_and_Wheel_Cleaning_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/E/1WE35.PDF"
+ },
+ {
+  "i": 81,
+  "ref": "NTB08097",
+  "title": "Diagnosis of Vehicle Pull (Drift) and/or Steering Wheel Off-Center",
+  "file": "81_NTB08097_Diagnosis_of_Vehicle_Pull_Drift_and_or_Steering_Wheel_Off-Center.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/S/D/1SD7.PDF"
+ },
+ {
+  "i": 82,
+  "ref": "NTB20010",
+  "title": "Windshield Wiper Blade Performance/Diagnosis Service Information",
+  "file": "82_NTB20010_Windshield_Wiper_Blade_Performance_Diagnosis_Service_Information.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/N/1WN17.PDF"
+ },
+ {
+  "i": 83,
+  "ref": "NTB19042",
+  "title": "Automatic Emergency Braking Warning Light Blinking",
+  "file": "83_NTB19042_Automatic_Emergency_Braking_Warning_Light_Blinking.pdf",
+  "src": "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/G/1WG6.PDF"
+ }
+]

@@ -1,0 +1,12 @@
+# secrets & local state
+.secrets/
+__pycache__/
+*.pyc
+
+# Nissan ESM archive (2+ GB, copyrighted — kept local, not in git)
+docs/esm/*Z/
+docs/esm/tsbs/Z/
+docs/esm/*.log
+
+# one-off chain scripts embed expired viewer-session tokens
+chain_*.sh
