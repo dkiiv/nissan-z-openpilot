@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare Tunnel for z.4xavior.com (Nissan Z ESM docs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/home/user/.local/bin/cloudflared tunnel run
+Environment=TUNNEL_TOKEN_FILE=/home/user/.hermes/secrets/cf-tunnel-zdocs.token
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -9,7 +9,7 @@ Pulled 2026-12-15 during a 1-day TechInfo viewing subscription. All content is �
 ```
 docs/esm/
   FINDINGS.md            <- openpilot/coding/CAN answers from the ESM (start here)
-  INDEX_ALL_YEARS.csv    <- 23,932 section rows: year,l1,l2,l3,title,sie_number,dtc,file,search
+  INDEX_ALL_YEARS.csv    <- 30,127 section rows: year,l1,l2,l3,title,sie_number,dtc,file,search
   tsbs/Z/                <- 84 Z-applicable TSBs/TechTalk/CP PDFs + tsbs/INDEX.csv
   2023Z/ ... 2027Z/      <- full service manual per model year
     si/                  <- raw section HTML (page per SIE, with its folder/class)
@@ -21,11 +21,12 @@ docs/esm/
 
 ## What each year contains
 - 2023 (SM23E00Z34U5): 5,930 pages · 2024 (SM24E00Z34U10): 5,981 · 2025 (SM25E00Z34U8): 6,014 ·
-  2026 (SM26E00Z34U6): 6,007 · 2027 (SM27E00Z34U0): in progress at write-time.
+  2026 (SM26E00Z34U6): 6,007 ·
+  2027 (SM27E00Z34U0): 6,195 — **all five years complete (30,127 pages)**.
 - Every section from the factory manual: engine mechanical (incl. VR30DDTT turbocharger removal/install,
   spark plugs), transmission/driveline, brakes, steering (EPS), suspension, restraints, body, HVAC,
   electrical & power control, LAN/CAN, driver assistance (ICC, LDW, AEB, BSW, RCTA, sonar, cameras),
-  maintenance, and the wiring diagram PDFs (images/WD_pdf, 77 per manual).
+  maintenance, and the wiring diagram PDFs (images/WD_pdf, 77–78 per manual).
 - Illustrations: ~3,800 GIFs per manual (same folders as the HTML references).
 
 ## Search tips
@@ -60,7 +61,14 @@ ICC/AEB radar obstruction (`NTB19033`), silicone lubricant damaging connectors (
 bind (`NTB23010`), AXLE click (`NTB12055`), battery testing/storage (`NTB23049`, `NTB09022`), plus 36
 TechTalk tech notes. Full list: `tsbs/INDEX.csv` (docType SB/CP/TT, Z model years, file).
 
-## Notes / gaps
-- 2027 manual was still downloading when this was written; 2024's 23 year-unique illustration/WD PDFs
-  were pending a fresh viewer session (all other 2024 assets were copied from other years' identical files).
-- Viewer session tokens live ~20–25 min and are per manual; downloads had to be resumed with fresh tokens.
+## Coverage (final, 2026-12-15 evening)
+- 2023 5,930 · 2024 5,981 · 2025 6,014 · 2026 6,007 · 2027 6,195 pages. Asset audit: zero missing refs in
+  2023/2025/2027.
+- **4 wiring-diagram PDFs are broken on Nissan's side** (the ESM server answers with an "Error" HTML page):
+  2024 `jtmij1039gb.pdf` + `jtmij1040gb.pdf`; 2026 `jtmib0930gb.pdf` + `jtmib0931gb.pdf`
+  (POWER SUPPLY, GROUND & CIRCUIT ELEMENTS). Nothing to fetch.
+- Viewer-session cookies from the browser are JWTs with a **10-minute TTL** (no sliding refresh); bulk
+  pulls need a fresh hand-off. With 48 threads a manual's ~6,200 pages came down in ~90 s.
+- Backup: tarball → `pve:/home/user/backups/` + Backblaze B2 bucket `nissan-z` (bucket-scoped key in
+  `~/.hermes/secrets/b2.env`, rclone config `~/.hermes/secrets/rclone-b2.conf`). See homelab doc
+  `nissan-z-esm-docs.md`.

@@ -50,7 +50,7 @@ def main():
         return dst
     done = 0
     def ok_skip(p): return p
-    with ThreadPoolExecutor(max_workers=16) as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get('DL_WORKERS','16'))) as ex:
         futs = {ex.submit(dl, r): r for r in files}
         for fu in as_completed(futs):
             done += 1

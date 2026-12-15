@@ -44,7 +44,7 @@ def main():
         with open(dst, 'wb') as f: f.write(b)
         return len(b)
     n = 0; tot = 0
-    with ThreadPoolExecutor(max_workers=16) as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get('ASSET_WORKERS','16'))) as ex:
         futs = {ex.submit(dl, r): r for r in todo}
         for fu in as_completed(futs):
             n += 1

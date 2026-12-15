@@ -166,7 +166,7 @@ def root_page():
 
     body = f"""
 <h1>Nissan Z (RZ34) — factory service documentation</h1>
-<div class="muted">Nissan TechInfo service manuals 2023–2026 (2027 partial), all Z TSBs, wiring-diagram PDFs. Captured 2026-12-15. Personal copy — Access-gated.</div>
+<div class="muted">Nissan TechInfo service manuals 2023–2027, all Z TSBs, wiring-diagram PDFs. Captured 2026-12-15. Personal copy — Access-gated.</div>
 <form class="search" action="/search" method="get"><input type="search" name="q" placeholder="Search every manual: turbocharger removal, spark plug, EPS assist request, DTC C1602, CAN…"><button>Search</button></form>
 
 <div class="note"><b>What is here?</b> These are the real factory service manuals (ESM) exactly as Nissan publishes them in the TechInfo web viewer: one HTML page per procedure/spec section, plus the illustration GIFs and the per-system wiring-diagram PDFs.
@@ -198,8 +198,8 @@ If you land in a raw folder anyway, the pages still open normally (top bar Home 
 
 <h2>Coverage notes</h2>
 <ul class="muted">
-<li>2023, 2024, 2025, 2026 manuals are complete (pages + illustrations + wiring PDFs). 2027 has 733 of 6,195 pages only.</li>
-<li>2024 is missing 22 small assets (13 illustration GIFs + 9 wiring PDFs); everything else is there.</li>
+<li>All five manuals are complete: 2023–2027, 30,127 pages total, illustrations and wiring PDFs included.</li>
+<li>4 wiring-diagram PDFs are broken references on Nissan's side (their server returns an Error page): 2024 jtmij1039gb / jtmij1040gb, 2026 jtmib0930gb / jtmib0931gb — the POWER SUPPLY, GROUND &amp; CIRCUIT ELEMENTS diagrams.</li>
 <li>These are copies of Nissan's pages — no editing, no interpretation. For the openpilot port read FINDINGS.md in the project repo.</li>
 </ul>
 """

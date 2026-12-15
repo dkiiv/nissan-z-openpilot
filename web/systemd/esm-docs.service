@@ -1,0 +1,12 @@
+[Unit]
+Description=Nissan Z ESM docs static server (127.0.0.1:8787)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /home/user/projects/nissan-z-openpilot/web/esm_server.py
+Restart=on-failure
+RestartSec=2
+WorkingDirectory=/home/user/projects/nissan-z-openpilot/web
+
+[Install]
+WantedBy=default.target
