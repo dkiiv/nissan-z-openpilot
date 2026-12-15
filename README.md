@@ -20,6 +20,9 @@ bring the Z up as a new opendbc platform. See `docs/HARNESS.md` and `port/PORT_P
 4. **Port** — opendbc fingerprint/DBC + safety config for CAR.NISSAN_Z; harness design for the Z bus.
 
 ## Layout
+- `web/esm_server.py` — read-only browser viewer for the ESM archive (search + browse), hosted at
+  **https://z.4xavior.com** (Cloudflare Tunnel `zdocs` + Access Google-only; LXC-hermes
+  `esm-docs.service` on 127.0.0.1:8787). Needs the Access header, so not reachable by bare curl.
 - `docs/esm-crawl-plan.md` — exact TechInfo doc set to pull while the 1-day subscription is live.
 - `research.md` — facts gathered so far (part numbers, dealer tooling, CAN frames, sources).
 - `bench/lkas_frame.py` — standalone 0x169 LKAS frame builder (18-bit angle, max torque, counter,
