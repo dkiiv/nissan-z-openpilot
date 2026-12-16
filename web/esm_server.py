@@ -124,7 +124,7 @@ def nav(active=""):
 
     return (f'<nav class="top"><b><a href="/" style="color:#111">Nissan Z (RZ34) docs</a></b>'
             f'<span class="muted">manuals:</span> {ys} '
-            f'{a("/wiring", "Wiring diagrams")} {a("/can", "CAN topology")} {a("/tsbs", "TSBs")} '
+            f'{a("/wiring", "Wiring diagrams")} {a("/can", "CAN guide")} {a("/can-map", "CAN map")} {a("/tsbs", "TSBs")} '
             f'{a("/search", "Search")}</nav>')
 
 
@@ -154,6 +154,7 @@ def root_page():
         for y in years)
     tiles += ('<a class="tile" href="/wiring"><b>Wiring diagrams (WD)</b><div>Every per-system wiring-diagram PDF, grouped by section — circuit diagram + connector pinouts</div></a>'
               '<a class="tile" href="/can"><b>CAN bus topology</b><div>Which bus connects which modules, the CAN signal chart, and the CAN wiring PDFs</div></a>'
+              '<a class="tile" href="/can-map"><b>CAN map — interactive</b><div>Click the modules; see where openpilot taps in, what a MITM would be, why OBD alone can’t do it</div></a>'
               '<a class="tile" href="/tsbs"><b>TSBs (84)</b><div>Z-applicable Technical Service Bulletins, TechTalk notes and campaigns</div></a>')
 
     key = []
@@ -300,6 +301,7 @@ CAN_PAGE_TITLES = ["System Description", "System Diagram", "CAN System Specifica
 def can_page():
     years = year_dirs()
     parts = ['<h1>CAN bus topology — the Z\'s networks</h1>',
+             '<div class="note"><b>Interactive map:</b> <a href="/can-map"><b>CAN topology &amp; where openpilot hooks in →</b></a> — click the modules, switch scenarios (OEM traffic / openpilot tap / OEM-harness contrast / OBD-only).</div>',
              '<div class="muted">From the service manual "CAN System Specification Chart" + "CAN System Description". The Z has five CAN networks joined by two bridges.</div>',
              '<div class="card"><b>8CH CAN gateway</b> bridges <b>Vehicle CAN ↔ IT CAN ↔ Diagnostic CAN</b> (the OBD-II socket is on the Diagnostic CAN side).<br>'
              '<b>ADAS control unit</b> bridges <b>Vehicle CAN ↔ ITS CAN ↔ Chassis CAN</b>.</div>',
@@ -460,6 +462,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self._send(wiring_page(y))
         if path == "/can":
             return self._send(can_page())
+        if path in ("/can-map", "/can-map/"):
+            cm = os.path.join(os.path.dirname(os.path.abspath(__file__)), "can_map.html")
+            if os.path.exists(cm):
+                return self._send(open(cm, encoding="utf-8").read())
+            return self._send(page("not found", "<h1>can_map.html is missing</h1>"), 404)
         if path == "/tsbs":
             return self._send(tsbs_page())
         if path.startswith("/browse/"):

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAN topology &amp; openpilot hook-in — Nissan Z (RZ34)</title>
+<style>
+  *{box-sizing:border-box}
+  body{font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:1180px;margin:0 auto;padding:0 18px 60px;color:#111;background:#fff}
+  a{color:#0b57d0;text-decoration:none} a:hover{text-decoration:underline}
+  header.top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid #e3e3e3;margin-bottom:14px;font-size:14px}
+  header.top b{font-size:15px}
+  h1{font-size:23px;margin:6px 0 2px}
+  .muted{color:#666;font-size:13px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px}
+  .scens{display:flex;flex-wrap:wrap;gap:6px}
+  .scens button{font:13px/1.3 -apple-system,Segoe UI,Arial,sans-serif;padding:7px 11px;border:1px solid #c3ccd8;background:#f7fafc;color:#222;border-radius:8px;cursor:pointer}
+  .scens button:hover{background:#eef4fb}
+  .scens button.on{background:#0b57d0;border-color:#0b57d0;color:#fff}
+  .legend{font-size:12px;color:#555;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .legend i{display:inline-block;width:26px;height:0;border-top:3px solid #2b4a6f;vertical-align:middle;margin-right:5px}
+  .legend i.tap{border-top:2px dashed #d9480f}
+  svg#dia{width:100%;height:auto;display:block;border:1px solid #e1e6ec;border-radius:12px;background:#fcfdfe}
+  svg text{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;pointer-events:none}
+  .node{cursor:pointer}
+  .node rect.box{fill:#fff;stroke:#8a9bb0;stroke-width:1.4;rx:7}
+  .node:hover rect.box{stroke:#0b57d0;stroke-width:2}
+  .node.sel rect.box{stroke:#0b57d0;stroke-width:2.6}
+  .node.big rect.box{fill:#f3f7fc}
+  .node.actor rect.box{fill:#fff4e6;stroke:#d9480f;stroke-width:1.8}
+  .node.comma rect.box{fill:#fff0f0;stroke:#c92a2a;stroke-width:2}
+  .chip rect.box{fill:#fff;stroke:#7d8fa5;stroke-width:1.2;rx:5}
+  .chip:hover rect.box{stroke:#0b57d0}
+  .bus{stroke:#2b4a6f;stroke-width:7;stroke-linecap:round;fill:none}
+  .stub{stroke:#6b7c91;stroke-width:2}
+  .pan rect.panel{fill:#f7f9fb;stroke:#a7b6c7;stroke-width:1.3;rx:9}
+  .pan text.pt{font-weight:700;font-size:11.5px;fill:#2b4a6f}
+  .pan text.pn{font-size:8.5px;fill:#666}
+  .conn{stroke:#6b7c91;stroke-width:2;fill:none}
+  .flow{fill:none;stroke:#d9480f;stroke-width:2.4;stroke-dasharray:7 5;marker-end:url(#arrO)}
+  .flow-g{fill:none;stroke:#1c7ed6;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrB)}
+  .anno{font-size:11px;fill:#a61e4d;font-weight:600}
+  .anno2{font-size:10px;fill:#555}
+  .ov{display:none}
+  [data-sc="op"] #ov-op, [data-sc="op"] #ov-comma {display:block}
+  [data-sc="oem"] #ov-oem {display:block}
+  [data-sc="obd"] #ov-obd {display:block}
+  [data-sc="op"] .node[data-id="eps"] rect.box,
+  [data-sc="base"] .node[data-id="eps"] rect.box{stroke:#d9480f;stroke-width:2.6}
+  [data-sc="base"] .node[data-id="ecm"] rect.box,
+  [data-sc="base"] .node[data-id="bcm"] rect.box,
+  [data-sc="base"] .node[data-id="abs"] rect.box,
+  [data-sc="base"] .node[data-id="strg"] rect.box{stroke:#1c7ed6;stroke-width:2.2}
+  [data-sc="op"] .node[data-id="gw"] rect.box,
+  [data-sc="op"] .node[data-id="comma"] rect.box{stroke:#c92a2a;stroke-width:2.4}
+  [data-sc="oem"] .node[data-id="adas"] rect.box{stroke:#c92a2a;stroke-width:2.4}
+  [data-sc="oem"] .node[data-id="adas"]{opacity:1}
+  [data-sc="oem"] .node[data-id="lane"] rect.box{stroke:#c92a2a;stroke-width:2}
+  [data-sc="obd"] .pan[data-p="diag"] rect.panel{stroke:#c92a2a;stroke-width:2}
+  [data-sc="obd"] .node[data-id="gw"] rect.box{stroke:#c92a2a;stroke-width:2.2}
+  .panels{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:12px}
+  @media(max-width:800px){.panels{grid-template-columns:1fr}}
+  .card{border:1px solid #dbe1e8;border-radius:10px;padding:10px 14px;background:#fff;font-size:14px}
+  .card h3{margin:0 0 6px;font-size:14px}
+  .card p{margin:6px 0}
+  .kbd{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f3f5;padding:1px 5px;border-radius:4px}
+  ul.flowlist{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <b><a href="/" style="color:#111">Nissan Z (RZ34) docs</a></b>
+  <a href="/browse/2026Z">Manuals</a> <a href="/wiring">Wiring diagrams</a> <a href="/can">CAN guide</a> <a href="/tsbs">TSBs</a> <a href="/search">Search</a>
+</header>
+
+<h1>CAN bus topology — and where openpilot hooks in</h1>
+<div class="muted">Nissan Z (RZ34). Five CAN networks, two bridges; the EPS is on Vehicle CAN. Click a module for what it does; switch scenarios to see the OEM traffic, the openpilot tap, the OEM-harness contrast, and why OBD alone is not enough.</div>
+
+<div class="toolbar">
+  <div class="scens" id="scens">
+    <button data-sc="base" class="on">1 · OEM traffic</button>
+    <button data-sc="op">2 · openpilot direct-rack (this project)</button>
+    <button data-sc="oem">3 · OEM-assisted harness (Leaf/Altima style)</button>
+    <button data-sc="obd">4 · OBD-II port only?</button>
+  </div>
+  <div class="legend"><span><i></i>Vehicle CAN (500 kbit/s, 11-bit)</span><span><i class="tap"></i>openpilot tap / injection</span><span>Grey lines: gateway links &amp; stubs</span></div>
+</div>
+
+<svg id="dia" viewBox="0 0 1240 810" role="img" aria-label="CAN topology diagram"></svg>
+
+<div class="panels">
+  <div class="card" id="scenario"></div>
+  <div class="card" id="detail"><h3>Module details</h3><p class="muted">Click any box in the diagram to see what it is, what it sends, and what it listens to (from the 2026 Z ESM CAN signal chart).</p></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("dia");
+function el(tag, attrs, parent){
+  const e=document.createElementNS(NS, tag);
+  if(attrs) for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- defs ---------- */
+const defs=el("defs", null, svg);
+[["arrO","#d9480f"],["arrB","#1c7ed6"],["arrR","#c92a2a"],["arrG","#6b7c91"]].forEach(function(a){
+  const m=el("marker",{id:a[0],viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
+  el("path",{d:"M0,0 L10,5 L0,10 z",fill:a[1]},m);
+});
+
+/* ---------- vehicle CAN bus ---------- */
+el("line",{x1:46,y1:330,x2:1165,y2:330,class:"bus"},svg);
+const bl=el("text",{x:50,y:308,class:"pan"},svg); bl.setAttribute("font-size","12"); bl.textContent="VEHICLE CAN";
+
+/* ---------- module data ---------- */
+const INFO={
+  ecm:{n:"ECM (engine control)",bus:"Vehicle CAN",t:"Transmits engine status signal, EPS assist request signal, engine speed/torque (to TCM/ABS), accelerator pedal, ASCD/ICC switch signals, CANCEL switch. The EPS listens to <b>engine status</b> + <b>EPS assist request</b> from here."},
+  bcm:{n:"BCM (body control module)",bus:"Vehicle CAN",t:"Transmits the <b>drive mode signal</b> (draws the EPS assist curve — drive mode selector). Also lights/locks/wiper body logic. Holds the only real 'Configuration list' in the ESM (setting items)."},
+  abs:{n:"ABS actuator and electric unit (control unit)",bus:"Vehicle CAN",t:"Transmits the <b>vehicle speed signal</b> (to EPS, camera, radars, ADAS). Also turns accelerator pedal position signal into torque demand; brake side."},
+  strg:{n:"Steering angle sensor (STRG)",bus:"Vehicle CAN",t:"Transmits steering angle sensor signal, steering angle speed signal, malfunction flag. Feeds the ADAS control unit and (via ABS) others — it is on Vehicle CAN, not on a private bus to the EPS."},
+  meter:{n:"Combination meter",bus:"Vehicle CAN",t:"Receives the EPS power steering warning lamp signal; displays ICC/BSW states; sends turn indicator etc."},
+  tcm:{n:"TCM (transmission control module)",bus:"Vehicle CAN",t:"Gear/transmission state, engine-A/T integrated control signals with ECM."},
+  ipdm:{n:"IPDM E/R (engine room)",bus:"Vehicle CAN",t:"Power distribution: feeds the EPS (100 A / 10 A fuses), relays, fan, wipers."},
+  tpms:{n:"Low tire pressure warning control unit",bus:"Vehicle CAN",t:"Tire pressure receiver; TPMS status to meter."},
+  eshift:{n:"Electric shift control module",bus:"Vehicle CAN",t:"A/T gear shifting control."},
+  airbag:{n:"Air bag diagnosis sensor unit",bus:"Vehicle CAN",t:"Crash/airbag status broadcasts."},
+  ac:{n:"A/C auto amp",bus:"Vehicle CAN",t:"Climate control; A/C compressor request to ECM."},
+  bose:{n:"BOSE amp (if fitted)",bus:"Vehicle CAN",t:"Audio; ANC on some variants."},
+  eps:{n:"Power steering control module — 'EPS/DAST 3'",bus:"Vehicle CAN",t:"The steering actuator. Integral to the steering gear assembly (replace as a unit).<br><b>Listens to:</b> engine status + EPS assist request (ECM), drive mode (BCM), vehicle speed (ABS), steering angle (STRG).<br><b>Transmits:</b> EPS torque on + battery supply current (ECM), power steering warning lamp (meter).<br><b>No lane-keep input exists anywhere in the ESM.</b> Connector E201: 1 CAN-L, 2 CAN-H, 3 IGN, 7 12V, 8 GND. DTCs: C1602 NO TUNING SET, C1604 TORQUE SENSOR, C1606 EPS MOTOR, C1609 CAN VHCL SPEED, U1000 …"},
+  adas:{n:"ADAS control unit ('ICC')",bus:"Vehicle CAN + ITS CAN + Chassis CAN (bridge)",t:"Runs ICC/AEB/LDW-warning; bridges <b>Vehicle CAN ↔ ITS CAN ↔ Chassis CAN</b>. Configuration is by part number (no setting list). <b>No lane-keep / no steering output:</b> the camera's 'detected lane condition' ends here. This is why there is nothing to MITM for lane-keep on the Z."},
+  gw:{n:"8CH CAN gateway (central gateway)",bus:"Vehicle CAN + IT CAN + Diagnostic CAN (bridge)",t:"Bridges <b>Vehicle CAN ↔ IT CAN ↔ Diagnostic CAN</b> (the OBD-II DLC hangs off the Diagnostic CAN side).<br><b>The openpilot tap point</b> — connector M109 (TH32FW-NH, 32-pin): <b>pin 9 Vehicle CAN-H (LA/L)</b>, <b>pin 10 Vehicle CAN-L (LA/P)</b>, 15 GND, 16 IGN, 32 BAT (verify pins visually on the WD PDF <span class='kbd'>jtmwb7114gb.pdf</span>)."},
+  av:{n:"AV control unit (head unit)",bus:"IT CAN",t:"Infotainment; on IT CAN behind the gateway."},
+  tcu:{n:"TCU (telematics)",bus:"IT CAN",t:"NissanConnect telematics; on IT CAN behind the gateway."},
+  dlc:{n:"Data link connector (OBD-II socket)",bus:"Diagnostic CAN",t:"OBD-II socket. On the <b>Diagnostic CAN</b>, behind the 8CH CAN gateway — one hop from Vehicle CAN. Good for power (comma power) and for UDS/CONSULT; not a documented path for injecting broadcast frames to Vehicle CAN."},
+  lane:{n:"Front camera unit ('LANE' in the signal chart)",bus:"ITS CAN",t:"Transmits detected lane condition signal, vehicle ahead, pedestrian ahead → received by the <b>ADAS control unit</b> only. Receives turn indicator + vehicle speed. Never talks to the EPS."},
+  rdl:{n:"Side radar LH",bus:"ITS CAN",t:"Blind-spot / cross-traffic radar, left. Talks to ADAS control unit over ITS CAN."},
+  rdr:{n:"Side radar RH",bus:"ITS CAN",t:"Blind-spot / cross-traffic radar, right."},
+  sonar:{n:"Sonar control unit",bus:"ITS CAN",t:"Parking sonar; ITS CAN."},
+  dist:{n:"Distance sensor (radar)",bus:"Chassis CAN",t:"Front radar (ICC). On Chassis CAN, behind the ADAS control unit."},
+  comma:{n:"comma 4 + panda (openpilot)",bus:"tapped onto Vehicle CAN",t:"Taps Vehicle CAN at the 8CH CAN gateway connector M109 (pin 9 CAN-H, pin 10 CAN-L) — a plain parallel tap, <b>not in series</b>. Listens to all Vehicle CAN traffic (wheel speeds, steering angle, gas/brake, cruise state …) and transmits the <b>0x169 LKAS frame</b> (DESIRED_ANGLE 18-bit BE, MAX_TORQUE 0.01 Nm/LSB, counter, LKA_ACTIVE, CRC-8/J1850) as its own sender. No OEM message is intercepted or relayed."}
+};
+
+/* ---------- build nodes ---------- */
+const gNodes=el("g", null, svg);
+
+function mkNode(m, parent){
+  const g=el("g",{class:"node "+(m.kind||"chip"),"data-id":m.id}, parent||gNodes);
+  el("rect",{class:"box",x:m.x,y:m.y,width:m.w,height:m.h},g);
+  const tx=m.x+m.w/2;
+  if(m.kind==="big"||m.kind==="actor"||m.kind==="comma"){
+    const t=el("text",{x:tx,y:m.y+(m.sub?20:m.h/2+4),"text-anchor":"middle","font-size":m.fs||10.5,"font-weight":700,fill:"#111"},g);
+    t.textContent=m.label;
+    if(m.sub){ const s=el("text",{x:tx,y:m.y+36,"text-anchor":"middle","font-size":8.4,fill:"#555"},g); s.textContent=m.sub; }
+    if(m.sub2){ const s2=el("text",{x:tx,y:m.y+47,"text-anchor":"middle","font-size":8.4,fill:"#555"},g); s2.textContent=m.sub2; }
+  } else {
+    const fs=m.fs||8.8;
+    const t=el("text",{x:tx,y:m.y+(m.sub?18:(m.h/2+3.5)),"text-anchor":"middle","font-size":fs,"font-weight":600,fill:"#111"},g);
+    t.textContent=m.label;
+    if(m.sub){ const s=el("text",{x:tx,y:m.y+32,"text-anchor":"middle","font-size":7.2,fill:"#666"},g); s.textContent=m.sub; }
+  }
+  g.addEventListener("click",function(){ showInfo(m.id); });
+  return g;
+}
+function stub(cx,y1,y2){ el("line",{x1:cx,y1:y1,x2:cx,y2:y2,class:"stub"},svg); }
+
+const TOP=[
+  {id:"ecm",label:"ECM",sub:"status · EPS assist req"},
+  {id:"bcm",label:"BCM",sub:"drive mode"},
+  {id:"abs",label:"ABS / VDC",sub:"vehicle speed"},
+  {id:"strg",label:"Steering angle sensor",sub:"STRG",fs:8.0},
+  {id:"meter",label:"Combination meter",fs:8.2},
+  {id:"tcm",label:"TCM"},
+  {id:"ipdm",label:"IPDM E/R"},
+  {id:"tpms",label:"TPMS receiver"},
+  {id:"eshift",label:"Electric shift"},
+  {id:"airbag",label:"Air bag diag unit",fs:8.2}
+];
+TOP.forEach(function(m,i){
+  const x=50+i*112, y=196;
+  stub(x+50, y+48, 330);
+  m.x=x; m.y=y; m.w=100; m.h=48; m.kind="chip"; mkNode(m);
+});
+
+const BOT=[
+  {id:"ac",label:"A/C auto amp",x:56,y:392,w:96,h:44,kind:"chip",fs:9.2},
+  {id:"bose",label:"BOSE amp",x:160,y:392,w:94,h:44,kind:"chip",fs:9.4},
+  {id:"eps",label:"Power steering control module",sub:"EPS/DAST 3 · steering actuator",x:290,y:390,w:190,h:60,kind:"actor",fs:10.2},
+  {id:"gw",label:"8CH CAN gateway",sub:"bridges IT + Diagnostic CAN",x:596,y:390,w:180,h:60,kind:"big",fs:10.2},
+  {id:"adas",label:"ADAS control unit (ICC)",sub:"bridges ITS + Chassis CAN",x:900,y:390,w:190,h:60,kind:"big",fs:10.2}
+];
+BOT.forEach(function(m){ stub(m.x+m.w/2, 330, m.y); mkNode(m); });
+
+/* ---------- satellite panels ---------- */
+let gPan=el("g", null, svg);
+function panel(p){
+  const g=el("g",{class:"pan","data-p":p.id},gPan);
+  el("rect",{class:"panel",x:p.x,y:p.y,width:p.w,height:p.h},g);
+  const t=el("text",{x:p.x+10,y:p.y+17,class:"pt"},g); t.textContent=p.title;
+  p.chips.forEach(function(c){ mkNode(Object.assign({kind:"chip"},c), g); });
+  return g;
+}
+function chip(id,label,x,y,w,h,bus){
+  return {id:id,label:label,x:x,y:y,w:w,h:h,fs:8.2};
+}
+/* IT CAN panel */
+el("path",{d:"M 640 450 C 640 520 575 520 575 580",class:"conn"},svg);
+panel({id:"it",x:440,y:580,w:245,h:104,title:"IT CAN",
+  chips:[chip("av","AV control unit",450,612,108,40),chip("tcu","TCU",568,612,108,40)]});
+el("path",{d:"M 745 450 C 760 520 800 520 800 580",class:"conn"},svg);
+panel({id:"diag",x:700,y:580,w:210,h:104,title:"DIAGNOSTIC CAN",
+  chips:[chip("dlc","OBD-II DLC",742,612,128,40)]});
+el("path",{d:"M 985 450 V 580",class:"conn"},svg);
+panel({id:"its",x:930,y:580,w:282,h:128,title:"ITS CAN",
+  chips:[chip("lane","Camera (LANE)",938,604,130,28),chip("rdl","Side radar LH",1076,604,128,28),chip("rdr","Side radar RH",938,640,130,28),chip("sonar","Sonar control unit",1076,640,128,28)]});
+el("path",{d:"M 1070 450 V 522 H 1228 V 762 H 1212",class:"conn"},svg);
+panel({id:"chassis",x:930,y:722,w:282,h:80,title:"CHASSIS CAN",
+  chips:[chip("dist","Distance sensor (radar)",1010,746,170,34)]});
+
+/* ---------- comma node (hidden unless scenario 2) ---------- */
+const gComma=el("g",{id:"ov-comma",class:"ov"},svg);
+mkNode({id:"comma",kind:"comma",label:"comma 4 + panda (openpilot)",sub:"tap: 8CH CAN gateway connector M109",sub2:"pin 9 CAN-H (LA/L) · pin 10 CAN-L (LA/P) · 15 GND",x:26,y:560,w:386,h:66,fs:11});
+/* move the comma node group into the overlay group */
+(function(){ const all=gNodes.querySelectorAll('.node[data-id="comma"]'); all.forEach(function(n){ gNodes.removeChild(n); gComma.appendChild(n); }); })();
+el("path",{d:"M 412 600 C 480 600 540 500 630 456",class:"flow",id:"tapPath"},gComma);
+const tapLbl=el("text",{x:470,y:560,class:"anno"},gComma); tapLbl.textContent="tap (parallel, not in series)";
+/* arrow comma→eps along the bus */
+el("path",{d:"M 300 558 C 300 500 385 500 385 454",class:"flow"},gComma);
+const aLbl=el("text",{x:92,y:500,class:"anno"},gComma); aLbl.textContent="0x169 LKAS frame → EPS (100 Hz, 0.01 Nm/LSB, counter, LKA_ACTIVE, CRC-8/J1850)";
+
+/* ---------- scenario 3 overlay: harness in series at ADAS module ---------- */
+const gOem=el("g",{id:"ov-oem",class:"ov"},svg);
+el("rect",{x:1090,y:396,width:142,height:50,rx:7,fill:"#fff0f0",stroke:"#c92a2a","stroke-width":2},gOem);
+const ot1=el("text",{x:1161,y:416,"text-anchor":"middle","font-size":9,"font-weight":700,fill:"#a61e4d"},gOem); ot1.textContent="comma harness box";
+const ot2=el("text",{x:1161,y:428,"text-anchor":"middle","font-size":8,fill:"#a61e4d"},gOem); ot2.textContent="in series (MITM)";
+const ot3=el("text",{x:1161,y:439,"text-anchor":"middle","font-size":8,fill:"#a61e4d"},gOem); ot3.textContent="Leaf/Altima only";
+el("line",{x1:1090,y1:421,x2:1072,y2:421,stroke:"#c92a2a","stroke-width":2.4},gOem);
+el("path",{d:"M 1161 396 V 336",stroke:"#c92a2a","stroke-width":2.4,"stroke-dasharray":"5 4",fill:"none",class:"flow",style:"marker-end:url(#arrR)"},gOem);
+const ox=el("text",{x:1140,y:322,class:"anno","font-size":10},gOem); ox.textContent="to Vehicle CAN";
+
+/* ---------- scenario 4 overlay: OBD cannot reach Vehicle CAN ---------- */
+const gObd=el("g",{id:"ov-obd",class:"ov"},svg);
+el("path",{d:"M 806 612 C 806 540 790 510 760 455",class:"flow",stroke:"#c92a2a",style:"marker-end:url(#arrR)"},gObd);
+el("line",{x1:756,y1:520,x2:790,y2:554,stroke:"#c92a2a","stroke-width":4},gObd);
+el("line",{x1:790,y1:520,x2:756,y2:554,stroke:"#c92a2a","stroke-width":4},gObd);
+const ob1=el("text",{x:560,y:470,class:"anno"},gObd); ob1.textContent="gateway forwards diagnostics (UDS) only —";
+const ob2=el("text",{x:560,y:484,class:"anno"},gObd); ob2.textContent="no documented path for 0x169 from the DLC (untested)";
+
+/* ---------- info panel ---------- */
+const detail=document.getElementById("detail");
+function showInfo(id){
+  const i=INFO[id]; if(!i) return;
+  detail.innerHTML="<h3>"+i.n+"</h3><div class='muted'>"+i.bus+"</div><p>"+i.t+"</p>";
+  svg.querySelectorAll(".node").forEach(function(n){ n.classList.toggle("sel", n.getAttribute("data-id")===id); });
+}
+
+/* ---------- scenarios ---------- */
+const SCEN={
+ base:"<h3>1 · OEM traffic (baseline)</h3>"
+  +"<p>On <b>Vehicle CAN</b>: <b>ECM</b> sends engine status + EPS assist request; <b>BCM</b> sends drive mode; <b>ABS</b> sends vehicle speed; <b>steering angle sensor</b> sends the steering angle. The <b>EPS</b> listens to those (they are its whole input set) and answers ECM with <i>EPS torque on</i> + <i>battery supply current</i>, the meter with the <i>warning lamp</i>.</p>"
+  +"<p>On <b>ITS CAN</b>: the front camera (\"LANE\") sends <i>detected lane condition</i>, vehicle-ahead, pedestrian-ahead to the <b>ADAS control unit</b> — and it stops there. <b>Nothing lane-related is ever sent to the EPS.</b> That is why the Z has LDW (vibration warning) and no lane-keep.</p>"
+  +"<ul class='flowlist'><li>ECM → EPS: engine status, EPS assist request</li><li>BCM → EPS: drive mode</li><li>ABS → EPS: vehicle speed</li><li>STRG → EPS: steering angle</li><li>EPS → ECM: EPS torque on, battery supply current</li><li>EPS → meter: power steering warning lamp</li></ul>",
+ op:"<h3>2 · openpilot — direct-rack (this project)</h3>"
+  +"<p><b>Where it hooks in:</b> a plain tap on <b>Vehicle CAN</b> at the <b>8CH CAN gateway connector M109</b> — pin 9 CAN-H (LA/L), pin 10 CAN-L (LA/P), plus ground (15), IGN (16) / BAT (32). Same tap works at the ADAS control unit or the EPS connector E201 if easier to reach.</p>"
+  +"<p><b>What it does:</b> the panda <i>listens</i> to the whole bus (wheel speeds from ABS, steering angle from STRG, gas/brake, cruise state) and <i>transmits</i> the <b>0x169 LKAS frame</b> toward the EPS — angle, max torque, counter, LKA_ACTIVE bit, CRC-8/J1850 — as its own sender. The EPS can't tell who sent it; it just sees a valid steer command on its bus.</p>"
+  +"<p><b>Is it MITM'ing anything?</b> <b>No.</b> No connector is opened, nothing is put in series, no OEM message is intercepted or relayed. There is no OEM steering message to replace — the ADAS control unit never sends one. It is listen + broadcast (one-way command to the EPS). The only thing it 'talks over' is silence.</p>",
+ oem:"<h3>3 · OEM-assisted harness (Leaf / Altima / Rogue / X-Trail) — not applicable here</h3>"
+  +"<p>Upstream Nissan ports use a comma harness that plugs <b>into the ADAS module connectors</b>: the harness box normally plugs into the module and the car's harness into it — the panda sits <b>in series</b>, sees every frame between the ADAS module and the bus, and can rewrite/relay them. That is a real <b>MITM harness</b>.</p>"
+  +"<p>On the Z it has nothing to MITM: the ADAS control unit has no lane-keep and <b>never sends a steering command</b>; the camera sits on ITS CAN behind it. The Z harness is therefore a tap on Vehicle CAN (scenario 2), not a module-in-series connector — and that's fine, because the EPS takes the command directly off the bus.</p>",
+ obd:"<h3>4 · Why not just the OBD-II port?</h3>"
+  +"<p>The OBD-II DLC on the Z is on its own <b>Diagnostic CAN</b>, one hop behind the <b>8CH CAN gateway</b>. The gateway forwards diagnostic requests to modules (UDS, CONSULT) — there is <b>no documented path</b> for arbitrary broadcast frames such as 0x169 from the DLC to Vehicle CAN (untested; likely blocked by design).</p>"
+  +"<p>So: OBD is the normal way to <b>power</b> the comma (comma power), but the data connection has to be the Vehicle-CAN tap (M109 p9/p10). If you want to test the OBD hypothesis, a passive sniff at M109 while sending a frame at the DLC would settle it.</p>"
+};
+
+const scens=document.getElementById("scens");
+const scenario=document.getElementById("scenario");
+function setScen(name){
+  document.body.setAttribute("data-sc", name);
+  svg.setAttribute("data-sc", name);
+  scens.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-sc")===name); });
+  scenario.innerHTML=SCEN[name];
+}
+scens.addEventListener("click", function(ev){
+  const b=ev.target.closest("button"); if(b) setScen(b.getAttribute("data-sc"));
+});
+setScen("base");
+})();
+</script>
+</body>
+</html>
