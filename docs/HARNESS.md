@@ -43,6 +43,14 @@
   Vehicle CAN (same bus as EPS/ECM), so this may be a much easier Vehicle CAN tap than removing the
   instrument panel to reach M109. Verify the secondary port exposes raw Vehicle CAN on OBD pins 6/14 with
   no added termination before relying on it; if it does, it is a ready-made tap.
+  - Z1 Motorsports "Z1 25+ Nissan Z Tuning Harness": SKU **Z1-83905**, Z1 item 83905 —
+    https://www.z1motorsports.com/tuning/z1-motorsports/z1-25-nissan-tuning-harness-p-83905.html ;
+    install manual: https://cdn.z1motorsports.com/upload/Install_Z1_25+_Z_Tuning_Harness.pdf
+  - Visconti Tuning "400Z Gateway Bypass Harness": SKU **VR30-GW-Z**, $195 —
+    https://www.viscontituning.com/products/nissan-400z-gateway-bypass-harness
+  - Sonictuned "2025+ Z CAN harness": $100 — https://www.sonictuned.com/product-page/2025-z-can-harness
+  - To log with the CANable, mate the harness's OBD-II socket with a standard OBD-II male pigtail:
+    pin 6 CAN-H, pin 14 CAN-L, pin 4/5 ground (CANable terminator OFF).
 
 ## Sourcing the gateway inline tap (no cutting the factory loom)
 
