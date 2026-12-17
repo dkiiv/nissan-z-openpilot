@@ -604,7 +604,8 @@ class Handler(SimpleHTTPRequestHandler):
         if path in ("/can-map", "/can-map/"):
             return self._can_map()
         if path == "/can":
-            return self._send(can_page(base="", signed_in=si, email=em))
+            # public page, but its manual links must point into the private library
+            return self._send(can_page(base=PRIV, signed_in=si, email=em))
         if path == "/robots.txt":
             return self._send("User-agent: *\nDisallow: /private\n", ctype="text/plain")
         for name in PUBLIC_DOCS:
