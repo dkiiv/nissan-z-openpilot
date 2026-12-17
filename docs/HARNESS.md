@@ -21,6 +21,42 @@
   is undocumented and unlikely. Treat OBD-only as a test to run (sniff whether 0x169 can be sent that way),
   not as the plan.
 
+## Sourcing the M109 inline tap (no cutting the factory loom)
+
+The gateway connector is **Sumitomo NH series**, 32-way, 0.64 mm (025) terminals, unsealed, natural/white:
+
+| Side | Sumitomo p/n | Series code | Terminal gender |
+|---|---|---|---|
+| Factory harness plug M109 | **6098-5287** | TH32FW-NH | Female-terminal housing (F) |
+| Gateway mate / inline adapter other end | **6098-5289** | TH32MW-NH | Male-terminal housing (M) |
+
+An inline tap needs **one of each housing**: 6098-5289 mates with the factory M109 plug, 6098-5287 plugs
+into the gateway. Sumitomo lists them as each other's mating parts.
+
+Terminals (0.64 mm / 025, tin-plated):
+- 0.22–0.5 mm² (22–20 AWG): female **8240-0552**, male **8230-5379**
+- 0.75 mm² (18 AWG): female **8240-0523**, male **8230-5380**
+- The exploded view shows a retainer (TPA); it is not listed as a separate orderable part on Sumitomo's
+  product page, so confirm with the seller that it comes with the housing.
+
+Sources (checked 2026-12):
+- **Eastern Beaver** (Japan): 32 Pin Sumitomo NH .025" connector — female 6098-5287 $4.40, male 6098-5289
+  $4.61, **set $8.81** "complete with terminals" (says .5–.75 mm² / 22–18 AWG). Ask which terminal gauge
+  is included and whether retainers are included; buy spare terminals to practice crimping.
+  https://www.easternbeaver.com/product/32-pin-sumitomo-nh-025-connector/
+- **Auto Click UK** (genuine Sumitomo, singles in stock): 6098-5287 £1.30, 6098-5289 £0.95; terminals
+  8240-0552 £0.12 (0.22–0.5 mm²), 8240-0523 £0.22 (0.75 mm²), 8230-5379 £0.08 (0.22–0.5 mm²).
+  https://www.auto-click.co.uk/6098-5287 · https://www.auto-click.co.uk/6098-5289
+- Final Conn / C-connector / AliExpress: cheaper copies or quote-based; prefer genuine Sumitomo for the
+  car-side connectors.
+
+**Z M109 populated pins** (2025–2027 Z WD `jtmwb7114gb.pdf`; verify your year): pins **9–16 and 27–32**
+(14 wires) — 9 Vehicle CAN-H (LA/L), 10 Vehicle CAN-L (LA/P), 11/12 IT CAN H/L, 13/14 Diagnostic CAN H/L,
+15 & 31 ground, 16 ignition, 32 battery, 27/28 IT CAN H/L, 29/30 Diagnostic CAN H/L. Pass **all 14**
+straight through pin-for-pin (the gateway is powered through 15/16/31/32), and break out a short twisted
+pair from pins 9/10 plus ground (15 or 31) to the CANable. No extra 120 Ω on a live car bus; bench-only
+buses need one.
+
 ## The tap that works: Vehicle CAN at the 8CH CAN gateway
 - Gateway connector **M109** is a 32-pin **TH32FW-NH** (white). From the WD (`jtmwb7114gb.pdf`):
   - **pin 9 — Vehicle CAN-H** (wire LA/L)
