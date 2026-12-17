@@ -33,6 +33,8 @@ Linux/WSL (SocketCAN or virtual): `~/.venvs/can/bin/python bench/zbench.py <cmd>
 | `analyze FILE` | ID/period/jitter table, decode known Nissan IDs, scan for 0x169-shaped frames (even on a non-0x169 ID) |
 | `replay FILE [--angle DEG ...]` | replay logged frames at their original relative timestamps; optionally inject the 0x169 LKAS ramp in parallel |
 | `inject --angle DEG` | send the LKAS ramp with no log replay (e.g. when the rack already has traffic) |
+| `baseline [--angle DEG]` | send **synthetic Nissan-family** Vehicle-CAN traffic (Leaf 2018 + X-Trail 2017 + common DBC frames, speed default 60 kph, 0x002 angle follows the LKAS ramp) — the "bogus data" guess before a real Z log |
+| `rehearse` | one-command rack bring-up: listen-only → UDS probe (+sweep) → baseline + neutral 0x169 → 3°/0.2 Nm LKAS ramp on top of baseline → DTC read; writes logs + `report.json`/`report.txt` under `bench/logs/rehearse_<time>/` |
 | `uds` | ISO-TP UDS probe: TesterPresent, 10 01 / 10 03, DIDs F187/F190/F18A/F195, 19 02 DTCs; `--sweep 740-750` |
 
 ### replay / inject steering profile
@@ -76,6 +78,33 @@ and `STEER_ANGLE` follows the commanded ramp (rack moves with wheels off the gro
 If nothing happens: read DTCs with `zbench.cmd uds --yes` (C1602 NO TUNING SET, C1609 CAN VHCL SPEED,
 U1000), check the log contains the EPS enable inputs (engine status, EPS assist request, drive mode,
 vehicle speed, steering angle), and try `--steer-id` if the Z uses a different command ID.
+
+## Before the real log: synthetic "bogus" Nissan-family traffic
+
+`zbench baseline` / `zbench rehearse` build a guess from the openpilot/opendbc Nissan Leaf 2018 +
+X-Trail 2017 + common DBCs (0x285/0x284/0x29a wheel speeds at 60 kph, 0x002 steering-angle sensor
+following the steer ramp, 0x15c gas, 0x239/0x20b cruise buttons, 0x421/0x41f gearbox, 0x02a seatbelt,
+0x354/0x299 ESP, 0x358/0x453 lights, 0x60d/0x454 doors, 0x1b6 ProPilot, 0x30f cruise state, 0x2b1
+accel) and inject 0x169 LKAS frames on top. It does **not** include Z-specific engine-status / EPS-assist-
+request frames (unknown IDs) and does not send 0x185/0x169 as baseline traffic. Treat it as a first
+probe: if the EPS ignores it, that is expected on a new platform; the UDS DIDs/DTCs and 0x185 status
+frames tell you what is missing. `rehearse` is the sequence to run once the rack is powered and wired.
+
+## Getting a real Vehicle CAN log with CONSULT-III plus?
+
+**No — CONSULT-III plus cannot export a raw CAN frame log.** Per Nissan's CONSULT-III plus manual:
+- **Data Monitor** records selected ECU signal values at a chosen sampling rate (stored as `.dm`, exportable
+  as `Flying Graph(*.txt)` signal-value tables) — decoded items, not CAN IDs/frames.
+- **CAN Diag Support Monitor** shows CAN communication status viewed from a selected ECU and can save/print
+  that diagnosis result — status, not a bus trace.
+- **VDR** records the same kind of Data Monitor items inside the VI.
+
+None of those contain the raw frame IDs/bytes/counters/checksums that `zbench replay` needs. For a raw
+Vehicle CAN capture, tap **Vehicle CAN at the 8CH CAN gateway M109 pins 9 (CAN-H) / 10 (CAN-L)** (or the
+ADAS/EPS connector) with the CANable and run `zbench capture` on the car — see `docs/HARNESS.md`. A
+J2534 pass-through with a raw-bus logger could also work, but the CANable is already the known-good path.
+CONSULT Data Monitor is still useful for logging EPS signal names (ASSIST LEVEL %, steering angle,
+engine status) to compare against a raw capture.
 
 ## Tests
 

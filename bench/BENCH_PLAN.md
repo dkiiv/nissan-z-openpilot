@@ -56,7 +56,9 @@ need first?** Everything here comes from the 2023–2026 Z ESM (`docs/esm/FINDIN
 - **`bench/zbench.py` (+ `bench/zbench.cmd`, `bench/README.md`) — use this.** Bench toolkit:
   `monitor`, `capture` (candump log + meta), `analyze` (ID map, known-Nissan decode, 0x169-shape scan),
   `replay` (logged frames at original timing + parallel 0x169 LKAS ramp, suppresses logged steer ID,
-  live 0x185 status decode, `--rx-out`), `inject`, `uds` (ISO-TP probe/sweep 0x742→0x762), `info`.
+  live 0x185 status decode, `--rx-out`), `inject`, `baseline` (synthetic Nissan-family "bogus" traffic +
+  optional LKAS ramp), `rehearse` (one-command listen → UDS → baseline → LKAS ramp → DTCs report),
+  `uds` (ISO-TP probe/sweep 0x742→0x762), `loopback`, `info`.
   On Windows `bench\zbench.cmd ...` auto-creates a venv and talks to the CANable as gs_usb/WinUSB.
   Log inputs: candump, Vector ASC, CSV (simple/SavvyCAN).
 - `lkas_frame.py` — standalone 0x169 frame builder + 0x185 status decoder (checksum cross-checked against

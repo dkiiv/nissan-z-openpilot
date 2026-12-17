@@ -457,6 +457,49 @@ class TestUdsVirtual(unittest.TestCase):
             ecu.shutdown()
 
 
+class TestSynthetic(unittest.TestCase):
+    def test_synthetic_frames(self):
+        from zbench.synthetic import synthetic_frames
+        p = make_profile(5.0, torque_nm=0.2, ramp_s=1.0, hold_s=1.0,
+                         release_s=1.0, delay_s=0.5)
+        frames = synthetic_frames(1.2, speed_kph=60.0, profile=p)
+        rows = {r["id"]: r for r in summarize(frames)}
+        for cid in (0x002, 0x285, 0x284, 0x29A, 0x2B1, 0x30F, 0x239, 0x15C,
+                    0x20B, 0x1B6, 0x41F, 0x454, 0x02A, 0x421, 0x60D, 0x4F9):
+            self.assertIn(cid, rows, f"missing 0x{cid:03X}")
+        self.assertNotIn(0x185, rows)
+        self.assertNotIn(0x169, rows)
+        self.assertGreater(rows[0x285]["count"], 100)
+        b = next(f.data for f in reversed(frames) if f.arb_id == 0x285)
+        self.assertAlmostEqual(int.from_bytes(b[0:2], "big") * 0.005, 60.0, places=2)
+        for f in [f for f in frames if f.arb_id == 0x002][::10]:
+            raw = int.from_bytes(f.data[0:2], "little", signed=True)
+            self.assertAlmostEqual(raw * -0.1, p.state(f.t)[0], delta=0.15)
+            self.assertEqual(f.data[3], 0x07)
+        # all timestamps within [0, duration)
+        self.assertGreaterEqual(min(f.t for f in frames), 0.0)
+        self.assertLess(max(f.t for f in frames), 1.2)
+
+    def test_baseline_cli_dry_run(self):
+        r = subprocess.run(
+            [sys.executable, str(BENCH / "zbench.py"), "baseline", "--duration", "1",
+             "--angle", "3", "--dry-run"],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("synthetic Nissan-family baseline", r.stdout)
+        self.assertIn("dry run", r.stdout)
+
+    def test_rehearse_cli_dry_run(self):
+        r = subprocess.run(
+            [sys.executable, str(BENCH / "zbench.py"), "rehearse", "--dry-run"],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("rehearse ->", r.stdout)
+        self.assertIn("dry run", r.stdout)
+
+
 class TestCli(unittest.TestCase):
     def test_cli_dry_run_and_analyze(self):
         with tempfile.TemporaryDirectory() as td:

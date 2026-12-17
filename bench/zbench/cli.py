@@ -19,6 +19,7 @@ from .logs import (
     summarize,
     write_meta,
 )
+from .racktest import rehearse
 from .replay import (
     ReplayStats,
     format_status_line,
@@ -26,6 +27,7 @@ from .replay import (
     replay_summary,
     run_replay,
 )
+from .synthetic import synthetic_frames
 from .uds import DEFAULT_RX_ID, DEFAULT_TX_ID, probe, sweep
 
 BENCH_DIR = Path(__file__).resolve().parent.parent
@@ -369,6 +371,73 @@ def _parse_id_range(s: str) -> tuple[int, int]:
     return parse_hex_id(a), parse_hex_id(b)
 
 
+def cmd_baseline(a) -> int:
+    if a.speed < 0:
+        raise SystemExit("--speed must be >= 0")
+    profile = profile_from_args(a)
+    frames = synthetic_frames(a.duration, speed_kph=a.speed, profile=profile)
+    rows = summarize(frames)
+    print(f"synthetic Nissan-family baseline: {len(frames)} frames over {a.duration:g}s, "
+          f"speed={a.speed:g} kph, ids={len(rows)}")
+    print("  ids:", ", ".join(f"0x{r['id']:03X}" for r in rows))
+    if profile is not None:
+        print_profile(profile, a.steer_id, a.steer_hz)
+    else:
+        print("steer injection: off (pass --angle to inject the 0x169 LKAS frame)")
+    if a.dry_run:
+        print("dry run: not opening bus")
+        return 0
+    if not confirm_tx(a, "send synthetic Nissan-family baseline"
+                      + (" + inject LKAS" if profile else "")):
+        return 2
+    bus = _open_from_args(a)
+    try:
+        stats = run_replay(
+            bus, frames, duration=a.duration, steer=profile,
+            steer_id=a.steer_id, steer_hz=a.steer_hz, status_id=a.status_id,
+            tail_s=a.tail, rx_out_path=a.rx_out,
+        )
+    finally:
+        bus.shutdown()
+    print("baseline done:", replay_summary(stats))
+    if stats.rx_ids:
+        print("rx ids:", " ".join(f"0x{k:03X}={v}" for k, v in sorted(stats.rx_ids.items())))
+    if stats.last_status:
+        print("last status:", format_status_line(stats.last_status))
+    return 0
+
+
+def cmd_rehearse(a) -> int:
+    try:
+        profile = make_profile(a.angle, torque_nm=a.torque, ramp_s=a.ramp,
+                               hold_s=a.hold, release_s=a.release, delay_s=a.delay)
+    except ValueError as e:
+        raise SystemExit(f"invalid steer profile: {e}")
+    outdir = Path(a.outdir).expanduser().resolve() if a.outdir else (
+        DEFAULT_LOG_DIR / time.strftime("rehearse_%Y%m%d_%H%M%S"))
+    run_s = max(profile.total_s + 0.5, 1.0)
+    print(f"rehearse -> {outdir}")
+    print(f"  listen {a.listen:g}s | baseline {a.baseline:g}s @ {a.speed:g} kph | "
+          f"steer run {run_s:g}s | UDS 0x{a.tx:03X}->0x{a.rx:03X}")
+    print_profile(profile, a.steer_id, a.steer_hz)
+    if a.dry_run:
+        print("dry run: not opening bus")
+        return 0
+    if not confirm_tx(a, "run automated bench sequence (listen, UDS, synthetic baseline, LKAS ramp)"):
+        return 2
+    bus = _open_from_args(a)
+    try:
+        rehearse(
+            bus, outdir, speed_kph=a.speed, listen_s=a.listen, baseline_s=a.baseline,
+            steer_profile=profile, steer_id=a.steer_id, steer_hz=a.steer_hz,
+            status_id=a.status_id, tx_id=a.tx, rx_id=a.rx, uds_timeout=a.uds_timeout,
+            sweep_if_silent=not a.no_sweep,
+        )
+    finally:
+        bus.shutdown()
+    return 0
+
+
 def cmd_uds(a) -> int:
     if a.dry_run:
         if a.sweep:
@@ -462,6 +531,41 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_inject)
+
+    p = sub.add_parser("baseline", help="send synthetic Nissan-family CAN traffic (guess before a real log), optional LKAS ramp")
+    add_bus_args(p)
+    add_steer_args(p)
+    p.add_argument("--speed", type=float, default=60.0, help="vehicle speed in wheel-speed frames, kph (default 60)")
+    p.add_argument("--duration", type=float, default=5.0, help="seconds (default 5)")
+    p.add_argument("--tail", type=float, default=0.0)
+    p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID)
+    p.add_argument("--rx-out", default=None)
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_baseline)
+
+    p = sub.add_parser("rehearse", help="one-command bench sequence: listen -> UDS -> synthetic baseline -> LKAS ramp -> DTCs")
+    add_bus_args(p)
+    p.add_argument("--outdir", default=None, help="report/log directory (default bench/logs/rehearse_<time>)")
+    p.add_argument("--speed", type=float, default=60.0, help="vehicle speed in synthetic wheel-speed frames, kph")
+    p.add_argument("--listen", type=float, default=3.0, help="listen-only seconds")
+    p.add_argument("--baseline", type=float, default=3.0, help="baseline seconds")
+    p.add_argument("--angle", type=float, default=3.0, help="steer angle deg (default 3)")
+    p.add_argument("--torque", type=float, default=0.2, help="max torque Nm (default 0.2)")
+    p.add_argument("--ramp", type=float, default=None)
+    p.add_argument("--hold", type=float, default=1.0)
+    p.add_argument("--release", type=float, default=None)
+    p.add_argument("--delay", type=float, default=1.0)
+    p.add_argument("--steer-id", type=parse_hex_id, default=LKAS_ID)
+    p.add_argument("--steer-hz", type=float, default=100.0)
+    p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID)
+    p.add_argument("--tx", type=parse_hex_id, default=DEFAULT_TX_ID)
+    p.add_argument("--rx", type=parse_hex_id, default=DEFAULT_RX_ID)
+    p.add_argument("--uds-timeout", type=float, default=0.5)
+    p.add_argument("--no-sweep", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_rehearse)
 
     p = sub.add_parser("uds", help="UDS probe / sweep over ISO-TP (0x742->0x762 default)")
     add_bus_args(p)

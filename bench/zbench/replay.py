@@ -49,6 +49,8 @@ class SteerProfile:
 
     def state(self, t: float) -> tuple[float, float, bool]:
         """Return (desired_angle_deg, max_torque_nm, lka_active) at time t."""
+        if self.angle_deg == 0.0 and self.torque_nm == 0.0:
+            return 0.0, 0.0, False
         if t < self.delay_s:
             return 0.0, 0.0, False
         tau = t - self.delay_s

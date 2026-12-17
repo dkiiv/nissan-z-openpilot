@@ -37,6 +37,19 @@
 - Checksum: CRC-8/J1850 poly 0x1D, init 0x00, xorout 0xFF over bytes 0–6 (opendbc car/crc.py).
 - No openpilot/opendbc issues or PRs mention Z / RZ34.
 
+## Capturing a raw Vehicle CAN log (CONSULT-III plus vs CANable)
+- **CONSULT-III plus does NOT export raw CAN frames.** Official manual
+  (`nissan-techinfo.com/docs/consult-iii-plus/manual/ENG/...`):
+  - Data Monitor (04_02_01) records selected ECU signal values at a sampling rate; saved as `.dm`,
+    exportable as `Flying Graph(*.txt)` signal-value tables (05_05_00) — decoded items, no IDs/frame bytes.
+  - CAN Diag Support Monitor (04_11_00) shows CAN communication status viewed from a selected ECU
+    (print/save diagnosis result) — status, not a bus trace.
+  - VDR (04_15_01) records the same Data Monitor-style items in the VI.
+- So a replayable raw log needs a bus tap: CANable on **Vehicle CAN at M109 pins 9/10** (see
+  `docs/HARNESS.md`), `bench/zbench.py capture` in the car. A J2534 pass-through with a raw-bus logger is
+  another option, but the CANable is already the known-good path. CONSULT Data Monitor is still useful
+  for logging EPS signal names alongside the raw capture.
+
 ## Dead ends / not found
 - No RZ34 DBC, CAN dump, or EPS reverse-engineering anywhere public (EN/JP/RU).
 - 2service.tokyo = translated other-make content mislabeled as Nissan — ignore.
