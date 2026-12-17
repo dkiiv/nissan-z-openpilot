@@ -21,70 +21,105 @@
   is undocumented and unlikely. Treat OBD-only as a test to run (sniff whether 0x169 can be sent that way),
   not as the plan.
 
-## Sourcing the M109 inline tap (no cutting the factory loom)
+## Model-year split (check your car first)
 
-The gateway connector is **Sumitomo NH series**, 32-way, 0.64 mm (025) terminals, unsealed, natural/white:
+- **2023–2024 Z: 3CH CAN gateway, connector M22, Sumitomo TH16FW-NH (16-way, 0.64 mm 025).**
+  Located **behind the instrument lower panel LH** (driver-side lower dash); the ESM removal is just that
+  panel + one mounting screw + harness clip + connector. Populated pins 1–14: 1 Vehicle CAN-H (LA/L),
+  2 Vehicle CAN-L (LA/P), 3/4 Diagnostic CAN H/L, 5 ignition, 6/7 ground, 8 battery, 9/10 & 13/14 IT CAN
+  H/L, 11/12 Diagnostic CAN H/L.
+  - Factory harness plug: **6098-5279** (TH16FW-NH, female-terminal housing)
+  - Mating half (adapter's other end): **6098-5281** (TH16MW-NH, male-terminal housing)
+- **2025–2027 Z: 8CH CAN gateway, connector M109, Sumitomo TH32FW-NH (32-way).**
+  Located behind the instrument panel (ESM removal procedure = remove instrument panel assembly).
+  Populated pins 9–16 and 27–32: 9 Vehicle CAN-H (LA/L), 10 Vehicle CAN-L (LA/P), 11/12 & 27/28 IT CAN
+  H/L, 13/14 & 29/30 Diagnostic CAN H/L, 15 & 31 ground, 16 ignition, 32 battery.
+  - Factory harness plug: **6098-5287** (TH32FW-NH, female-terminal housing)
+  - Mating half: **6098-5289** (TH32MW-NH, male-terminal housing)
 
-| Side | Sumitomo p/n | Series code | Terminal gender |
-|---|---|---|---|
-| Factory harness plug M109 | **6098-5287** | TH32FW-NH | Female-terminal housing (F) |
-| Gateway mate / inline adapter other end | **6098-5289** | TH32MW-NH | Male-terminal housing (M) |
+## Sourcing the gateway inline tap (no cutting the factory loom)
 
-An inline tap needs **one of each housing**: 6098-5289 mates with the factory M109 plug, 6098-5287 plugs
-into the gateway. Sumitomo lists them as each other's mating parts.
+Both connectors are **Sumitomo NH series**, unsealed, 0.64 mm (025) terminals, natural/white. An inline
+tap needs **one of each housing**: the male-terminal housing accepts the factory plug, the female-terminal
+housing plugs into the module.
 
-Terminals (0.64 mm / 025, tin-plated):
+**2023–2024 (M22, TH16FW-NH):** 6098-5281 (M) accepts the factory 6098-5279 (F) plug; the adapter's
+6098-5279 (F) end plugs into the gateway.
+
+| Side | Sumitomo p/n | Series code |
+|---|---|---|
+| Factory harness plug M22 | **6098-5279** | TH16FW-NH |
+| Adapter's other end | **6098-5281** | TH16MW-NH |
+
+**2025–2027 (M109, TH32FW-NH):**
+
+| Side | Sumitomo p/n | Series code |
+|---|---|---|
+| Factory harness plug M109 | **6098-5287** | TH32FW-NH |
+| Adapter's other end | **6098-5289** | TH32MW-NH |
+
+Terminals (0.64 mm / 025, tin-plated; same terminals for 16-way and 32-way):
 - 0.22–0.5 mm² (22–20 AWG): female **8240-0552**, male **8230-5379**
 - 0.75 mm² (18 AWG): female **8240-0523**, male **8230-5380**
 - The exploded view shows a retainer (TPA); it is not listed as a separate orderable part on Sumitomo's
   product page, so confirm with the seller that it comes with the housing.
 
 Sources (checked 2026-12):
-- **Eastern Beaver** (Japan): 32 Pin Sumitomo NH .025" connector — female 6098-5287 $4.40, male 6098-5289
-  $4.61, **set $8.81** "complete with terminals" (says .5–.75 mm² / 22–18 AWG). Ask which terminal gauge
-  is included and whether retainers are included; buy spare terminals to practice crimping.
-  https://www.easternbeaver.com/product/32-pin-sumitomo-nh-025-connector/
-- **Auto Click UK** (genuine Sumitomo, singles in stock): 6098-5287 £1.30, 6098-5289 £0.95; terminals
-  8240-0552 £0.12 (0.22–0.5 mm²), 8240-0523 £0.22 (0.75 mm²), 8230-5379 £0.08 (0.22–0.5 mm²).
-  https://www.auto-click.co.uk/6098-5287 · https://www.auto-click.co.uk/6098-5289
+- **Corsa Technic** (US, 16-way kits include housing + 16 contacts, 24–20 AWG):
+  **6098-5279** (F) kit $3.96 — https://www.corsa-technic.com/item.php?item_id=2394 ;
+  **6098-5281** (M) kit $3.26 — https://www.corsa-technic.com/item.php?item_id=2393
+- **Eastern Beaver** (Japan):
+  - 16 Pin 6098-5279/6098-5281: female $3.14, male $3.45, **set $6.50** "complete with terminals"
+    https://www.easternbeaver.com/product/16-pin-sumitomo-nh-025-connector/
+  - 32 Pin 6098-5287/6098-5289: female $4.40, male $4.61, **set $8.81** "complete with terminals"
+    https://www.easternbeaver.com/product/32-pin-sumitomo-nh-025-connector/
+  Ask which terminal gauge is included and whether retainers are included; buy spare terminals to practice.
+- **Auto Click UK** (genuine Sumitomo, singles in stock): 6098-5279 £0.65, 6098-5281 £1.70, 6098-5287
+  £1.30, 6098-5289 £0.95; terminals 8240-0552 £0.12 (0.22–0.5 mm²), 8240-0523 £0.22 (0.75 mm²),
+  8230-5379 £0.08 (0.22–0.5 mm²). https://www.auto-click.co.uk/6098-5279 ·
+  https://www.auto-click.co.uk/6098-5281 · https://www.auto-click.co.uk/6098-5287 ·
+  https://www.auto-click.co.uk/6098-5289
 - Final Conn / C-connector / AliExpress: cheaper copies or quote-based; prefer genuine Sumitomo for the
   car-side connectors.
 
-**Z M109 populated pins** (2025–2027 Z WD `jtmwb7114gb.pdf`; verify your year): pins **9–16 and 27–32**
-(14 wires) — 9 Vehicle CAN-H (LA/L), 10 Vehicle CAN-L (LA/P), 11/12 IT CAN H/L, 13/14 Diagnostic CAN H/L,
-15 & 31 ground, 16 ignition, 32 battery, 27/28 IT CAN H/L, 29/30 Diagnostic CAN H/L. Pass **all 14**
-straight through pin-for-pin (the gateway is powered through 15/16/31/32), and break out a short twisted
-pair from pins 9/10 plus ground (15 or 31) to the CANable. No extra 120 Ω on a live car bus; bench-only
-buses need one.
+Pass **all populated pins** straight through pin-for-pin (the gateway is powered through its ground/
+ignition/battery pins), and break out a short twisted pair from the Vehicle CAN-H/CAN-L pins plus ground
+to the CANable: 2023–24 M22 pins **1/2** (+ 6 or 7); 2025+ M109 pins **9/10** (+ 15 or 31). No extra
+120 Ω on a live car bus; bench-only buses need one.
 
-## The tap that works: Vehicle CAN at the 8CH CAN gateway
-- Gateway connector **M109** is a 32-pin **TH32FW-NH** (white). From the WD (`jtmwb7114gb.pdf`):
-  - **pin 9 — Vehicle CAN-H** (wire LA/L)
-  - **pin 10 — Vehicle CAN-L** (wire LA/P)
-  - pin 15 — ground (B); pin 16 — ignition power (G); pin 32 — battery power (LA/L)
-  - (pins 11/12 IT CAN, 13/14 Diagnostic CAN — do not touch)
+## The tap that works: Vehicle CAN at the CAN gateway
+- **2023–2024:** gateway connector **M22** is a 16-pin **TH16FW-NH** (white), behind the instrument lower
+  panel LH. `jtmwb5918gb.pdf`: **pin 1 Vehicle CAN-H** (LA/L), **pin 2 Vehicle CAN-L** (LA/P), 3/4
+  Diagnostic CAN, 5 ignition, 6/7 ground, 8 battery, 9/10 IT CAN, 11/12 Diagnostic CAN, 13/14 IT CAN.
+- **2025–2027:** gateway connector **M109** is a 32-pin **TH32FW-NH** (white), behind the instrument
+  panel. `jtmwb7114gb.pdf`: **pin 9 — Vehicle CAN-H** (LA/L), **pin 10 — Vehicle CAN-L** (LA/P),
+  pin 15/31 — ground (B), pin 16 — ignition (G), pin 32 — battery (LA/L); pins 11/12 & 27/28 IT CAN,
+  13/14 & 29/30 Diagnostic CAN. Populated pins are 9–16 and 27–32.
   - *verify pin numbers against the PDF visually — column extraction can shuffle rows.*
 - Other Vehicle-CAN nodes are also valid taps (ADAS control unit B106, EPS module E201 — but the EPS
-  connector is deep in the wheel-arch harness; the gateway is behind the dash near the fuse block/J/B).
+  connector is deep in the wheel-arch harness; the 2023–24 gateway is behind the driver lower dash panel).
 - What openpilot needs from the tap: CAN-H, CAN-L, ground (120 Ω termination is already in the car;
   a short tap stub is fine). Power for the comma comes from **comma power via OBD-C** as usual.
-- **DIY harness:** breakout on M109 (need TH32FW-NH mating housing + terminals; or use a
-  generic 32-pin TH-series pigtail) → 4-wire pigtail to the comma harness box's CAN port. Or tap at the
-  ADAS control unit connector with the same approach.
+- **DIY harness:** inline adapter with the matching Sumitomo NH housings above → 3-wire pigtail
+  (CAN-H, CAN-L, GND) to the comma/CANable. Or tap at the ADAS/EPS connector with the same approach.
 - **Passive sniff without cutting anything:** do it through the inline tap above, not by piercing wires.
-  1. Ignition off. Unplug M109 by pressing its lock tab; do not pry the housing or pull on the wires.
-  2. Plug the inline adapter in between: 6098-5287 into the gateway, factory M109 plug into the 6098-5289
-     side. Wire all 14 populated pins straight through (9-16, 27-32), including ground/ignition/battery.
-  3. Bring out a short twisted pair: pin 9 CAN-H, pin 10 CAN-L, and ground from pin 15 or 31 to the
-     CANable. Keep the stub under ~15 cm and twisted; power the CANable from USB, not the car.
+  1. Ignition off. Unplug the gateway connector (2023–24: M22; 2025+: M109) by pressing its lock tab; do
+     not pry the housing or pull on the wires.
+  2. Plug the inline adapter in between: the Sumitomo **female-terminal** housing into the gateway
+     (2023–24: 6098-5279; 2025+: 6098-5287) and the factory plug into the **male-terminal** housing
+     (2023–24: 6098-5281; 2025+: 6098-5289). Wire all populated pins straight through (2023–24: pins 1–14;
+     2025+: pins 9–16 and 27–32), including ground/ignition/battery.
+  3. Bring out a short twisted pair to the CANable: **2023–24 M22 pin 1 CAN-H, pin 2 CAN-L**, ground from
+     pin 6 or 7; **2025+ M109 pin 9 CAN-H, pin 10 CAN-L**, ground from pin 15 or 31. Keep the stub under
+     ~15 cm and twisted; power the CANable from USB, not the car.
   4. **Do not add termination on the car.** The live Vehicle CAN bus is already terminated at both ends
-     (~60 Ω measured across pins 9/10 with the vehicle off). Make sure the CANable's own 120 Ω terminator
-     is OFF/jumper open. Only a bench-only bus (rack + adapter with no other nodes) gets a 120 Ω resistor
-     across CAN-H/CAN-L.
+     (~60 Ω measured across the CAN-H/CAN-L pins with the vehicle off). Make sure the CANable's own 120 Ω
+     terminator is OFF/jumper open. Only a bench-only bus (rack + adapter with no other nodes) gets a
+     120 Ω resistor across CAN-H/CAN-L.
   5. Ignition on / engine running, then `zbench.cmd monitor` or `zbench.cmd capture`.
 - Never use piercing probes, T-pins, or paperclips on the connector. If you need to sniff before the
-  adapter arrives, use proper 0.64 mm back-probe pins from the wire side with M109 still mated and
-  ignition off, but the inline adapter is the repeatable zero-touch path. Unplugging/replugging the
+  adapter arrives, use proper 0.64 mm back-probe pins from the wire side with the connector still mated
+  and ignition off, but the inline adapter is the repeatable zero-touch path. Unplugging/replugging the
   gateway can store U-codes; clear them with CONSULT afterwards.
 
 ## Software is the bigger half (opendbc port)

@@ -7,7 +7,8 @@ LKAS frame on the rack's CAN bus). The OEM ADAS/camera not supporting lane-keep 
 Status (2026-12-15): **ESM read done** — TechInfo 1-day pulled 2023–2027 Z service manuals (~30k pages),
 84 Z TSBs, wiring diagram PDFs. Findings + archive index in `docs/esm/` (start at `docs/esm/FINDINGS.md`).
 Config answer: EPS has no LKA config item (part-number-only config) → direct-rack injection is the path.
-**Route decided: no spare-rack bench — tap Vehicle CAN in the car** (8CH CAN gateway M109 pins 9/10) and
+**Route decided: no spare-rack bench — tap Vehicle CAN in the car** (2023–24: 3CH CAN gateway M22 pins 1/2;
+2025+: 8CH CAN gateway M109 pins 9/10 — both Sumitomo NH inline taps, see `docs/HARNESS.md`) and
 bring the Z up as a new opendbc platform. See `docs/HARNESS.md` and `port/PORT_PLAN.md`.
 
 ## Open questions (in order)
