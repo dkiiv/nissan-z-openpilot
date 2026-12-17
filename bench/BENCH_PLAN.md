@@ -53,8 +53,15 @@ need first?** Everything here comes from the 2023–2026 Z ESM (`docs/esm/FINDIN
    A part-number/config issue would show as C1602-01 (NO TUNING SET).
 
 ## Scripts
-- `lkas_frame.py` — standalone 0x169 frame builder (checksum cross-checked against opendbc's
-  `nissan_checksum`).
-- `can_bench.py` — python-can helper: `listen` (ID/period map), `inject-lkas` (ramp + 100 Hz),
-  `uds-probe` (optional: needs can-isotp + udsoncan).
-  Deps: `pip install python-can` (+ `can-isotp udsoncan` for the UDS step).
+- **`bench/zbench.py` (+ `bench/zbench.cmd`, `bench/README.md`) — use this.** Bench toolkit:
+  `monitor`, `capture` (candump log + meta), `analyze` (ID map, known-Nissan decode, 0x169-shape scan),
+  `replay` (logged frames at original timing + parallel 0x169 LKAS ramp, suppresses logged steer ID,
+  live 0x185 status decode, `--rx-out`), `inject`, `uds` (ISO-TP probe/sweep 0x742→0x762), `info`.
+  On Windows `bench\zbench.cmd ...` auto-creates a venv and talks to the CANable as gs_usb/WinUSB.
+  Log inputs: candump, Vector ASC, CSV (simple/SavvyCAN).
+- `lkas_frame.py` — standalone 0x169 frame builder + 0x185 status decoder (checksum cross-checked against
+  opendbc's `nissan_checksum`; torque ≤ 1.0 Nm and angle ±600° bounds enforced).
+- `can_bench.py` — legacy minimal SocketCAN helper (`listen` / `inject-lkas`); superseded by zbench.py.
+- `sample_synthetic.log` — synthetic 1 s log for dry-run / virtual-bus checks.
+- Tests: `python -m unittest discover -s bench/tests -v` (virtual CAN, no hardware).
+  Deps (zbench.cmd installs them): `python-can`, `gs_usb`, `pyusb`, `libusb-package`.

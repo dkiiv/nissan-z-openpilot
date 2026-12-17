@@ -10,3 +10,6 @@ docs/esm/*.log
 
 # one-off chain scripts embed expired viewer-session tokens
 chain_*.sh
+
+# bench capture output (local logs)
+bench/logs/

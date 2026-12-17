@@ -25,8 +25,10 @@ bring the Z up as a new opendbc platform. See `docs/HARNESS.md` and `port/PORT_P
   `esm-docs.service` on 127.0.0.1:8787). Needs the Access header, so not reachable by bare curl.
 - `docs/esm-crawl-plan.md` — exact TechInfo doc set to pull while the 1-day subscription is live.
 - `research.md` — facts gathered so far (part numbers, dealer tooling, CAN frames, sources).
-- `bench/lkas_frame.py` — standalone 0x169 LKAS frame builder (18-bit angle, max torque, counter,
-  CRC-8/J1850) for bench injection; `bench/` also holds the bench BOM + test order.
+- `bench/lkas_frame.py` — standalone 0x169 LKAS frame builder + 0x185 status decoder for bench injection;
+  `bench/zbench.py` / `bench/zbench.cmd` — capture/analyze/replay/UDS bench toolkit for the CANable
+  (Windows gs_usb or Linux SocketCAN); usage in `bench/README.md`.
+- `bench/can_bench.py` — legacy minimal listen/inject helper; `bench/` also holds the bench BOM + test order.
 
 ## Facts at a glance
 - Z rack: 49004-6GP3A → superseded 49004-6GP4A (~$2,630 new); gear 49200-6GP3A; used EPS motor ~$300 (Redline).
