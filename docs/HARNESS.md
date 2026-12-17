@@ -71,10 +71,21 @@ buses need one.
 - **DIY harness:** breakout on M109 (need TH32FW-NH mating housing + terminals; or use a
   generic 32-pin TH-series pigtail) → 4-wire pigtail to the comma harness box's CAN port. Or tap at the
   ADAS control unit connector with the same approach.
-- Before buying/making the harness: passive sniff with any CAN adapter (CANable 2.0 FD / PCAN-USB FD)
-  at M109 pin 9/10 with 120 Ω test termination *as a parallel tap on a live bus* — the bus already has
-  termination at its ends, so just tap the two wires (do NOT add another 120 Ω in parallel on a live bus;
-  only for a bench-only bus).
+- **Passive sniff without cutting anything:** do it through the inline tap above, not by piercing wires.
+  1. Ignition off. Unplug M109 by pressing its lock tab; do not pry the housing or pull on the wires.
+  2. Plug the inline adapter in between: 6098-5287 into the gateway, factory M109 plug into the 6098-5289
+     side. Wire all 14 populated pins straight through (9-16, 27-32), including ground/ignition/battery.
+  3. Bring out a short twisted pair: pin 9 CAN-H, pin 10 CAN-L, and ground from pin 15 or 31 to the
+     CANable. Keep the stub under ~15 cm and twisted; power the CANable from USB, not the car.
+  4. **Do not add termination on the car.** The live Vehicle CAN bus is already terminated at both ends
+     (~60 Ω measured across pins 9/10 with the vehicle off). Make sure the CANable's own 120 Ω terminator
+     is OFF/jumper open. Only a bench-only bus (rack + adapter with no other nodes) gets a 120 Ω resistor
+     across CAN-H/CAN-L.
+  5. Ignition on / engine running, then `zbench.cmd monitor` or `zbench.cmd capture`.
+- Never use piercing probes, T-pins, or paperclips on the connector. If you need to sniff before the
+  adapter arrives, use proper 0.64 mm back-probe pins from the wire side with M109 still mated and
+  ignition off, but the inline adapter is the repeatable zero-touch path. Unplugging/replugging the
+  gateway can store U-codes; clear them with CONSULT afterwards.
 
 ## Software is the bigger half (opendbc port)
 The Z is not in openpilot's supported-car list → comma falls back to **dashcam mode** regardless of harness.
