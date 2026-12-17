@@ -2,6 +2,7 @@
 
 Works with:
   * Windows + CANable/candleLight (gs_usb over WinUSB, libusb via pyusb)
+  * comma.ai panda / grey panda (direct USB protocol, no openpilot needed)
   * Linux / WSL + SocketCAN (can0, kernel gs_usb or any adapter)
   * python-can "virtual" bus for tests / dry runs
 """
@@ -30,8 +31,20 @@ def default_interface() -> str:
     return "gs_usb" if sys.platform.startswith("win") else "socketcan"
 
 
+def normalize_interface(interface: str | None) -> str:
+    if interface is None:
+        return default_interface()
+    i = interface.strip().lower()
+    if i in ("panda", "grey_panda", "grey-panda", "comma_panda", "comma"):
+        return "panda"
+    return i
+
+
 def default_channel(interface: str):
+    interface = normalize_interface(interface)
     if interface == "gs_usb":
+        return 0
+    if interface == "panda":
         return 0
     if interface == "virtual":
         return "zbench"
@@ -39,11 +52,16 @@ def default_channel(interface: str):
 
 
 def open_bus(interface: str | None = None, channel=None, bitrate: int = 500000):
-    """Open a python-can Bus with sensible platform defaults."""
-    can = prepare_platform()
-    interface = interface or default_interface()
+    """Open a bus with sensible platform defaults (python-can or panda)."""
+    interface = normalize_interface(interface)
     if channel is None:
         channel = default_channel(interface)
+    if interface == "panda":
+        from .panda import open_panda_bus
+        ch = None if channel in (None, "", "all") else int(channel)
+        return open_panda_bus(channel=ch, bitrate=int(bitrate))
+
+    can = prepare_platform()
 
     if interface == "gs_usb":
         try:
@@ -119,6 +137,14 @@ def gs_usb_loopback(test_id: int = 0x7FF, bitrate: int = 500000, timeout_ms: int
     return result
 
 
+def list_panda_usb_devices() -> list[dict]:
+    try:
+        from .panda import list_panda_devices
+        return list_panda_devices()
+    except Exception:
+        return []
+
+
 def describe_environment() -> dict:
     can = prepare_platform()
     info = {
@@ -128,7 +154,14 @@ def describe_environment() -> dict:
         "default_interface": default_interface(),
         "default_channel": default_channel(default_interface()),
         "gs_usb_devices": list_gs_usb_devices(),
+        "panda_devices": list_panda_usb_devices(),
     }
+    try:
+        os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+        import pygame
+        info["pygame"] = getattr(pygame, "__version__", "?")
+    except Exception:
+        info["pygame"] = None
     if sys.platform.startswith("linux"):
         netdir = "/sys/class/net"
         try:

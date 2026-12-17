@@ -28,7 +28,17 @@ from lkas_frame import (  # noqa: E402
     nissan_checksum,
 )
 from zbench import cli  # noqa: E402
+from zbench.bus import default_channel, normalize_interface  # noqa: E402
+from zbench.drive import SteerController, drive_summary, run_drive  # noqa: E402
 from zbench.logs import LogFrame, analyze_known, read_log, summarize, write_candump  # noqa: E402
+from zbench.panda import (  # noqa: E402
+    HEALTH_STRUCT_NEW,
+    HEALTH_STRUCT_OLD,
+    pack_packet_legacy,
+    pack_packet_v4,
+    parse_packets_legacy,
+    parse_packets_v4,
+)
 from zbench.replay import make_profile, run_replay, validate_profile, SteerProfile  # noqa: E402
 from zbench.uds import isotp_request, probe  # noqa: E402
 
@@ -548,6 +558,324 @@ class TestCli(unittest.TestCase):
                 rc = cli.main(["analyze", str(log)])
             self.assertEqual(rc, 0)
             self.assertIn("candidate 0x333", buf.getvalue())
+
+
+class TestPandaProtocol(unittest.TestCase):
+    def test_legacy_roundtrip_and_layout(self):
+        f = build_lkas(5.0, 3, True, 0.2)
+        p = pack_packet_legacy(0x169, f, bus=0)
+        self.assertEqual(len(p), 16)
+        # RIR = (0x169 << 21) | 1, DLC/bus header = len | (bus << 4)
+        self.assertEqual(p[:4], bytes.fromhex("0100202d"))
+        self.assertEqual(p[4:8], bytes.fromhex("08000000"))
+        got = parse_packets_legacy(p)
+        self.assertEqual(len(got), 1)
+        addr, data, ext, bus = got[0]
+        self.assertEqual(addr, 0x169)
+        self.assertEqual(data, f)
+        self.assertFalse(ext)
+        self.assertEqual(bus, 0)
+
+    def test_legacy_extended_and_multiple(self):
+        d1 = b"\xDE\xAD\xBE\xEF"
+        d2 = b"\x01\x02\x03"
+        raw = pack_packet_legacy(0x18FF50E5, d1, 2) + pack_packet_legacy(0x7FF, d2, 0)
+        got = parse_packets_legacy(raw)
+        self.assertEqual(len(got), 2)
+        self.assertEqual(got[0][0], 0x18FF50E5)
+        self.assertTrue(got[0][2])
+        self.assertEqual(got[0][1], d1)
+        self.assertEqual(got[0][3], 2)
+        self.assertEqual(got[1][0], 0x7FF)
+        self.assertEqual(got[1][1], d2)
+        self.assertFalse(got[1][2])
+
+    def test_v4_roundtrip_and_known_vector(self):
+        f = build_lkas(5.0, 3, True, 0.2)
+        p = pack_packet_v4(0x169, f, bus=0)
+        self.assertEqual(p.hex(), "80480b0000b67f7100801480137c")
+        frames, leftover = parse_packets_v4(p + p[:3])
+        self.assertEqual(len(frames), 1)
+        self.assertEqual(leftover, p[:3])
+        self.assertEqual(frames[0][0], 0x169)
+        self.assertEqual(frames[0][1], f)
+        self.assertFalse(frames[0][2])
+        self.assertEqual(frames[0][3], 0)
+
+    def test_v4_multiple_extended_and_bus(self):
+        raw = (pack_packet_v4(0x169, build_lkas(0.0, 0, False, 0.0), 0) +
+               pack_packet_v4(0x18FF50E5, b"\x01\x02", 2))
+        frames, leftover = parse_packets_v4(raw)
+        self.assertEqual(leftover, b"")
+        self.assertEqual(len(frames), 2)
+        self.assertEqual(frames[1][0], 0x18FF50E5)
+        self.assertTrue(frames[1][2])
+        self.assertEqual(frames[1][3], 2)
+        self.assertEqual(frames[1][1], b"\x01\x02")
+
+    def test_v4_bad_checksum_raises(self):
+        p = bytearray(pack_packet_v4(0x169, b"\x00" * 8, 0))
+        p[-1] ^= 0xFF
+        with self.assertRaises(ValueError):
+            parse_packets_v4(bytes(p))
+
+    def test_interface_aliases(self):
+        self.assertEqual(normalize_interface("grey_panda"), "panda")
+        self.assertEqual(normalize_interface("panda"), "panda")
+        self.assertEqual(default_channel("panda"), 0)
+
+
+class TestSteerController(unittest.TestCase):
+    def test_validation(self):
+        with self.assertRaises(ValueError):
+            SteerController(torque_nm=1.5)
+        with self.assertRaises(ValueError):
+            SteerController(rate_deg_s=21)
+        with self.assertRaises(ValueError):
+            SteerController(max_angle_deg=0)
+        with self.assertRaises(ValueError):
+            SteerController(deadzone=1.0)
+
+    def test_deadman_release_is_immediate_neutral(self):
+        c = SteerController(max_angle_deg=30, rate_deg_s=20)
+        a, t, active = c.update(1.0, True, 0.5)
+        self.assertGreater(a, 0)
+        self.assertTrue(active)
+        a, t, active = c.update(1.0, False, 0.01)
+        self.assertEqual((a, t, active), (0.0, 0.0, False))
+        self.assertEqual(c.angle_deg, 0.0)
+
+    def test_deadzone_and_invert(self):
+        c = SteerController(max_angle_deg=40, deadzone=0.1)
+        self.assertEqual(c.target_from_stick(0.05), 0.0)
+        self.assertAlmostEqual(c.target_from_stick(1.0), 40.0)
+        self.assertAlmostEqual(c.target_from_stick(-1.0), -40.0)
+        self.assertAlmostEqual(c.target_from_stick(0.55), 20.0)
+        ci = SteerController(max_angle_deg=40, deadzone=0.1, invert=True)
+        self.assertAlmostEqual(ci.target_from_stick(1.0), -40.0)
+
+    def test_slew_rate_limit(self):
+        c = SteerController(max_angle_deg=30, rate_deg_s=10)
+        a, t, active = c.update(1.0, True, 0.1)
+        self.assertAlmostEqual(a, 1.0)
+        self.assertAlmostEqual(t, 0.3)
+        self.assertTrue(active)
+        a, t, active = c.update(1.0, True, 0.1)
+        self.assertAlmostEqual(a, 2.0)
+        a, t, active = c.update(0.0, True, 0.1)
+        self.assertAlmostEqual(a, 1.0)
+        self.assertTrue(active)
+
+    def test_center_stick_goes_inactive(self):
+        c = SteerController(max_angle_deg=30, rate_deg_s=20)
+        c.update(1.0, True, 0.1)
+        a, t, active = c.update(0.0, True, 5.0)
+        self.assertEqual((a, t, active), (0.0, 0.0, False))
+
+
+class _FakeGamepad:
+    name = "fake-pad"
+
+    def __init__(self, stick=0.0, armed=False, quit_after=None):
+        self.stick = stick
+        self.armed = armed
+        self.quit_after = quit_after
+        self.t0 = time.perf_counter()
+        self.polls = 0
+
+    def poll(self):
+        self.polls += 1
+        if self.quit_after is not None and time.perf_counter() - self.t0 >= self.quit_after:
+            return 0.0, False, True
+        return self.stick, self.armed, False
+
+
+class TestDriveVirtual(unittest.TestCase):
+    def _run(self, pad, duration=0.35, **kwargs):
+        chan = f"zb_drive_{time.time_ns()}"
+        drive_bus = can.Bus(interface="virtual", channel=chan)
+        cap_bus = can.Bus(interface="virtual", channel=chan)
+        ctrl = kwargs.pop("controller", SteerController(max_angle_deg=30, torque_nm=0.3,
+                                                         rate_deg_s=20, deadzone=0.05))
+        try:
+            stats = run_drive(drive_bus, pad, ctrl, duration=duration,
+                              telemetry_interval=0, out=lambda _s: None, **kwargs)
+        finally:
+            drive_bus.shutdown()
+        msgs = []
+        while True:
+            m = cap_bus.recv(timeout=0)
+            if m is None:
+                break
+            msgs.append(m)
+        cap_bus.shutdown()
+        return stats, msgs
+
+    def test_held_stick_sends_active_frames_and_neutral_exit(self):
+        pad = _FakeGamepad(stick=1.0, armed=True)
+        stats, msgs = self._run(pad, duration=0.35)
+        self.assertGreater(stats.sent_steer, 25)
+        self.assertGreater(stats.sent_steer_active, 15)
+        self.assertEqual({m.arbitration_id for m in msgs}, {LKAS_ID})
+        dec = [decode_lkas(bytes(m.data)) for m in msgs]
+        self.assertGreater(max(abs(d["desired_angle_deg"]) for d in dec), 2.0)
+        self.assertTrue(all(d["checksum_ok"] for d in dec))
+        # final neutral frames sent in finally
+        last3 = dec[-3:]
+        for d in last3:
+            self.assertEqual(d["desired_angle_deg"], 0.0)
+            self.assertEqual(d["max_torque_nm"], 0.0)
+            self.assertFalse(d["lka_active"])
+
+    def test_deadman_released_is_always_neutral(self):
+        pad = _FakeGamepad(stick=1.0, armed=False)
+        stats, msgs = self._run(pad, duration=0.15)
+        self.assertGreater(stats.sent_steer, 10)
+        self.assertEqual(stats.sent_steer_active, 0)
+        for m in msgs:
+            d = decode_lkas(bytes(m.data))
+            self.assertEqual(d["desired_angle_deg"], 0.0)
+            self.assertEqual(d["max_torque_nm"], 0.0)
+            self.assertFalse(d["lka_active"])
+
+    def test_replay_baseline_with_drive(self):
+        frames = read_log(BENCH / "sample_synthetic.log")
+        pad = _FakeGamepad(stick=0.5, armed=True)
+        stats, msgs = self._run(pad, duration=0.3, log_frames=frames, loop=True, replay_speed=1.0)
+        self.assertGreater(stats.sent_log, 10)
+        self.assertGreater(stats.dropped_log, 0)
+        self.assertGreater(stats.sent_steer, 20)
+        self.assertNotIn(0x169, [m.arbitration_id for m in msgs if m.arbitration_id != LKAS_ID])
+
+    def test_drive_cli_dry_run(self):
+        r = subprocess.run(
+            [sys.executable, str(BENCH / "zbench.py"), "drive", "--interface", "virtual",
+             "--channel", "x", "--replay", str(BENCH / "sample_synthetic.log"),
+             "--loop", "--dry-run"],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("drive:", r.stdout)
+        self.assertIn("dry run", r.stdout)
+        self.assertIn("replay baseline", r.stdout)
+
+
+class _FakePandaUsb:
+    def __init__(self, can_version=4, allow_tx=True):
+        self.can_version = can_version
+        self.allow_tx = allow_tx
+        self.health_version = 16 if can_version == 4 else 0
+        self.safety_mode = 0
+        self.ctrl_writes = []
+        self.writes = []
+        self.loopback = False
+        self.channel_speed = None
+
+    def set_configuration(self):
+        pass
+
+    def is_kernel_driver_active(self, _iface):
+        return False
+
+    def ctrl_transfer(self, req_type, req, value, index, data_or_len, timeout=None):
+        if req_type & 0x80:  # IN
+            if req == 0xC1:
+                return b"\x02"
+            if req == 0xD6:
+                return b"grey-test\x00"
+            if req == 0xDD:
+                if self.can_version == 0:
+                    raise RuntimeError("unsupported")
+                return bytes([self.health_version, self.can_version, 5])
+            if req == 0xD2:
+                if self.health_version == 16:
+                    buf = bytearray(HEALTH_STRUCT_NEW.size)
+                    buf[36] = self.safety_mode
+                    return bytes(buf)
+                buf = bytearray(HEALTH_STRUCT_OLD.size)
+                buf[38] = self.safety_mode
+                return bytes(buf)
+            return b""
+        # OUT
+        self.ctrl_writes.append((req, value, index))
+        if req == 0xDC:
+            self.safety_mode = value if self.allow_tx else 0
+        elif req == 0xDE:
+            self.channel_speed = index
+        elif req == 0xE5:
+            self.loopback = bool(value)
+        return None
+
+    def write(self, endpoint, data, timeout=None):
+        self.writes.append((endpoint, bytes(data)))
+        return len(data)
+
+
+class TestPandaDeviceFake(unittest.TestCase):
+    def _make(self, fake):
+        from unittest import mock
+        from zbench import panda as pm
+        with mock.patch.object(pm, "_find_panda", return_value=(fake, "FakeSerial")), \
+             mock.patch("usb.util.claim_interface"), \
+             mock.patch("usb.util.release_interface"), \
+             mock.patch("usb.util.dispose_resources"):
+            return pm.PandaDevice(serial=None, channel=0, bitrate=500000, start_reader=False)
+
+    def test_v4_open_tx_and_channel_filter(self):
+        fake = _FakePandaUsb(can_version=4, allow_tx=True)
+        dev = self._make(fake)
+        try:
+            info = dev.info()
+            self.assertEqual(info["type"], "grey panda")
+            self.assertEqual(info["protocol"], "v4")
+            self.assertEqual(info["version"], "grey-test")
+            self.assertEqual(fake.channel_speed, 5000)
+            f = build_lkas(3.0, 1, True, 0.2)
+            dev.send(0x169, f)
+            self.assertTrue(fake.writes)
+            self.assertEqual(fake.writes[-1][0], 0x03)
+            frames, leftover = parse_packets_v4(fake.writes[-1][1])
+            self.assertEqual(leftover, b"")
+            self.assertEqual(frames[0][0], 0x169)
+            self.assertEqual(frames[0][1], f)
+            # receive: mismatched channel ignored, echo skipped, channel 0 returned
+            dev._rxq.put((0x185, b"\x01" * 8, 1))
+            dev._rxq.put((0x185, b"\x02" * 8, 0x80))
+            dev._rxq.put((0x185, b"\x03" * 8, 0))
+            msg = dev.recv(timeout=0.1)
+            self.assertIsNotNone(msg)
+            self.assertEqual(msg.arbitration_id, 0x185)
+            self.assertEqual(bytes(msg.data), b"\x03" * 8)
+        finally:
+            dev.close()
+        # close resets safety to silent
+        self.assertEqual(fake.safety_mode, 0)
+
+    def test_legacy_open_sends_16_byte_packets(self):
+        fake = _FakePandaUsb(can_version=0, allow_tx=True)
+        dev = self._make(fake)
+        try:
+            self.assertEqual(dev.protocol, "legacy")
+            f = build_lkas(-4.0, 7, True, 0.3)
+            dev.send(0x169, f)
+            self.assertEqual(fake.writes[-1][1], pack_packet_legacy(0x169, f, 0))
+            self.assertEqual(len(fake.writes[-1][1]), 16)
+            got = parse_packets_legacy(fake.writes[-1][1])
+            self.assertEqual(got[0][1], f)
+        finally:
+            dev.close()
+
+    def test_release_firmware_refuses_tx_with_clear_error(self):
+        from zbench.panda import PandaError
+        fake = _FakePandaUsb(can_version=4, allow_tx=False)
+        dev = self._make(fake)
+        try:
+            with self.assertRaises(PandaError) as cm:
+                dev.send(0x169, build_lkas(0.0, 0, False, 0.0))
+            self.assertIn("release firmware", str(cm.exception))
+            self.assertEqual(fake.writes, [])
+        finally:
+            dev.close()
 
 
 if __name__ == "__main__":

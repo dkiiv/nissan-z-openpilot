@@ -50,7 +50,11 @@
     https://www.viscontituning.com/products/nissan-400z-gateway-bypass-harness
   - Sonictuned "2025+ Z CAN harness": $100 — https://www.sonictuned.com/product-page/2025-z-can-harness
   - To log with the CANable, mate the harness's OBD-II socket with a standard OBD-II male pigtail:
-    pin 6 CAN-H, pin 14 CAN-L, pin 4/5 ground (CANable terminator OFF).
+    pin 6 CAN-H, pin 14 CAN-L, pin 4/5 ground (CANable terminator OFF). A comma/grey panda plugs
+    straight into the same OBD-II socket; `zbench --interface panda` talks to it directly (no openpilot).
+  - Xbox-controller proof of concept: `zbench drive --interface panda --yes` (or `--interface gs_usb`)
+    streams 0x169 from the controller; hold LB deadman, left stick X steers, B/Ctrl-C quits and sends
+    neutral. See `bench/README.md` for `panda-test`, `gamepad-test`, and controller mapping.
 
 ## Sourcing the gateway inline tap (no cutting the factory loom)
 

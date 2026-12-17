@@ -9,8 +9,25 @@ from pathlib import Path
 
 from lkas_frame import LKAS_ID, STEER_TORQUE_SENSOR_ID, decode_lkas
 from . import __version__
-from .bus import default_channel, default_interface, describe_environment, gs_usb_loopback, open_bus
+from .bus import (
+    default_channel,
+    default_interface,
+    describe_environment,
+    gs_usb_loopback,
+    list_panda_usb_devices,
+    normalize_interface,
+    open_bus,
+)
 from .clock import EpochClock
+from .drive import (
+    Gamepad,
+    GamepadError,
+    SteerController,
+    drive_summary,
+    list_gamepads,
+    probe_gamepad,
+    run_drive,
+)
 from .logs import (
     LogFrame,
     analyze_known,
@@ -44,9 +61,10 @@ def parse_hex_id(s: str) -> int:
 
 def add_bus_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--interface", default=None,
-                   help="python-can interface (default: gs_usb on Windows, socketcan on Linux)")
+                   help="bus backend: gs_usb (CANable), panda (comma/grey panda), "
+                        "socketcan, virtual (default: gs_usb on Windows, socketcan on Linux)")
     p.add_argument("--channel", default=None,
-                   help="channel (gs_usb: 0, socketcan: can0, virtual: name)")
+                   help="channel (gs_usb: 0; panda: CAN bus 0/1/2, default 0; socketcan: can0; virtual: name)")
     p.add_argument("--bitrate", type=int, default=500000, help="CAN bitrate (default 500000)")
 
 
@@ -93,7 +111,7 @@ def print_profile(p, steer_id: int, steer_hz: float) -> None:
 def confirm_tx(a, what: str) -> bool:
     if getattr(a, "dry_run", False) or getattr(a, "yes", False):
         return True
-    interface = a.interface or default_interface()
+    interface = normalize_interface(getattr(a, "interface", None))
     if interface == "virtual":
         return True
     if not sys.stdin.isatty():
@@ -126,8 +144,38 @@ def _open_from_args(a):
 # ---------------------------------------------------------------- commands
 
 def cmd_info(a) -> int:
-    print(json.dumps(describe_environment(), indent=2))
+    env = describe_environment()
+    env["gamepads"] = list_gamepads()
+    print(json.dumps(env, indent=2))
     return 0
+
+
+def cmd_panda_test(a) -> int:
+    print("panda USB scan:", json.dumps(list_panda_usb_devices(), indent=2))
+    if not a.yes:
+        if not sys.stdin.isatty():
+            print("refusing panda self-test without --yes (non-interactive stdin)")
+            return 2
+        ans = input("Open the panda, enable CAN loopback, send one 0x7FF test frame and check the echo? [y/N] ").strip().lower()
+        if ans not in ("y", "yes"):
+            return 2
+    try:
+        from .panda import panda_selftest
+        res = panda_selftest(channel=a.channel, bitrate=a.bitrate, timeout_s=a.timeout)
+    except Exception as e:
+        print(f"panda test failed: {e}", file=sys.stderr)
+        return 1
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("echo_ok") and res.get("tx_mode_ok") else 1
+
+
+def cmd_gamepad_test(a) -> int:
+    print("gamepads:", json.dumps(list_gamepads(), indent=2))
+    try:
+        return probe_gamepad(index=a.gamepad_index, seconds=a.duration)
+    except GamepadError as e:
+        print(f"gamepad error: {e}", file=sys.stderr)
+        return 1
 
 
 def cmd_loopback(a) -> int:
@@ -438,6 +486,64 @@ def cmd_rehearse(a) -> int:
     return 0
 
 
+def cmd_drive(a) -> int:
+    try:
+        controller = SteerController(
+            max_angle_deg=a.max_angle, torque_nm=a.torque, rate_deg_s=a.rate,
+            deadzone=a.deadzone, invert=a.invert,
+        )
+    except ValueError as e:
+        raise SystemExit(f"invalid drive settings: {e}")
+    log_frames = read_log(a.replay) if a.replay else None
+    print(f"drive: interface={normalize_interface(a.interface)} "
+          f"channel={a.channel if a.channel is not None else default_channel(normalize_interface(a.interface))} "
+          f"steer_id=0x{a.steer_id:03X} hz={a.steer_hz:g}")
+    print(f"  stick axis {a.axis} -> +/-{a.max_angle:g}deg at <= {a.rate:g} deg/s, "
+          f"torque={a.torque:.2f}Nm, deadzone={a.deadzone:g}, invert={a.invert}")
+    print(f"  hold deadman button {a.deadman_button} (LB=4) to steer; release = neutral; "
+          f"quit button {a.quit_button} (B=1) or Ctrl-C")
+    if log_frames:
+        print(f"  replay baseline: {a.replay} ({len(log_frames)} frames, "
+              f"loop={a.loop}, speed={a.replay_speed:g})")
+    else:
+        print("  live CAN only (no --replay baseline)")
+    if a.dry_run:
+        print("dry run: not opening bus or gamepad")
+        return 0
+
+    if not confirm_tx(a, "stream LKAS steering from gamepad (deadman-protected)"):
+        return 2
+    try:
+        gamepad = Gamepad(index=a.gamepad_index, axis=a.axis,
+                          deadman_button=a.deadman_button, quit_button=a.quit_button)
+    except GamepadError as e:
+        print(f"gamepad error: {e}", file=sys.stderr)
+        return 1
+    print(f"gamepad: {gamepad.name} axes={gamepad.num_axes} buttons={gamepad.num_buttons} "
+          f"deadman={a.deadman_button} quit={a.quit_button}")
+
+    bus = _open_from_args(a)
+    try:
+        stats = run_drive(
+            bus, gamepad, controller, log_frames=log_frames, loop=a.loop,
+            replay_speed=a.replay_speed, duration=a.duration,
+            steer_id=a.steer_id, steer_hz=a.steer_hz, status_id=a.status_id,
+            rx_out_path=a.rx_out,
+        )
+    except GamepadError as e:
+        print(f"gamepad error during drive: {e} (neutral sent)", file=sys.stderr)
+        stats = None
+    finally:
+        bus.shutdown()
+    if stats is not None:
+        print("drive done:", drive_summary(stats))
+        if stats.rx_ids:
+            print("rx ids:", " ".join(f"0x{k:03X}={v}" for k, v in sorted(stats.rx_ids.items())))
+        if stats.last_status:
+            print("last status:", format_status_line(stats.last_status))
+    return 0
+
+
 def cmd_uds(a) -> int:
     if a.dry_run:
         if a.sweep:
@@ -473,7 +579,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--version", action="version", version=f"zbench {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("info", help="show platform/python-can/libusb/gs_usb device info")
+    p = sub.add_parser("info", help="show platform/python-can/libusb/gs_usb/panda/gamepad info")
     p.set_defaults(func=cmd_info)
 
     p = sub.add_parser("loopback", help="gs_usb adapter self-test: send 0x7FF test frame in loopback, check echo")
@@ -543,6 +649,41 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_baseline)
+
+    p = sub.add_parser("panda-test", help="comma/grey panda self-test: probe USB, safety mode, CAN loopback echo")
+    p.add_argument("--channel", type=int, default=0, help="panda CAN bus number (default 0)")
+    p.add_argument("--bitrate", type=int, default=500000)
+    p.add_argument("--timeout", type=float, default=0.5, help="echo timeout seconds")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_panda_test)
+
+    p = sub.add_parser("gamepad-test", help="show connected gamepads and live axes/buttons (no CAN)")
+    p.add_argument("--gamepad-index", type=int, default=0)
+    p.add_argument("--duration", type=float, default=10.0, help="seconds (default 10, 0 = until Ctrl-C)")
+    p.set_defaults(func=cmd_gamepad_test)
+
+    p = sub.add_parser("drive", help="gamepad-controlled LKAS steering: hold deadman (LB) + move left stick")
+    add_bus_args(p)
+    p.add_argument("--max-angle", type=float, default=30.0, help="full-stick steering angle deg (default 30)")
+    p.add_argument("--torque", type=float, default=0.3, help="LKAS max torque Nm (default 0.3, cap 1.0)")
+    p.add_argument("--rate", type=float, default=10.0, help="steering slew rate deg/s (default 10, cap 20)")
+    p.add_argument("--deadzone", type=float, default=0.08, help="stick deadzone fraction (default 0.08)")
+    p.add_argument("--invert", action="store_true", help="invert stick direction")
+    p.add_argument("--axis", type=int, default=0, help="stick axis (default 0 = left stick X)")
+    p.add_argument("--deadman-button", type=int, default=4, help="enable button (default 4 = LB)")
+    p.add_argument("--quit-button", type=int, default=1, help="quit button (default 1 = B)")
+    p.add_argument("--gamepad-index", type=int, default=0)
+    p.add_argument("--steer-id", type=parse_hex_id, default=LKAS_ID)
+    p.add_argument("--steer-hz", type=float, default=100.0)
+    p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID)
+    p.add_argument("--rx-out", default=None, help="also log received frames to this candump file")
+    p.add_argument("--replay", default=None, help="optional baseline log to replay while driving (e.g. bench rack)")
+    p.add_argument("--replay-speed", type=float, default=1.0)
+    p.add_argument("--loop", action="store_true", help="loop the --replay baseline")
+    p.add_argument("--duration", type=float, default=None, help="seconds (default until quit/Ctrl-C)")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_drive)
 
     p = sub.add_parser("rehearse", help="one-command bench sequence: listen -> UDS -> synthetic baseline -> LKAS ramp -> DTCs")
     add_bus_args(p)
