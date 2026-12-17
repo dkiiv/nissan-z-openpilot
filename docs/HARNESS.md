@@ -37,6 +37,13 @@
   - Factory harness plug: **6098-5287** (TH32FW-NH, female-terminal housing)
   - Mating half: **6098-5289** (TH32MW-NH, male-terminal housing)
 
+- **2025+ easier-access lead:** the Z1 / Visconti / Sonictuned "gateway bypass" (tuning) harness installs
+  behind the glove box by plugging inline at the **TPMS module connector** (not at the 8CH gateway) and
+  adds a secondary OBD-II port for ECU flashing on gateway-locked 2025+ cars. The TPMS module is on
+  Vehicle CAN (same bus as EPS/ECM), so this may be a much easier Vehicle CAN tap than removing the
+  instrument panel to reach M109. Verify the secondary port exposes raw Vehicle CAN on OBD pins 6/14 with
+  no added termination before relying on it; if it does, it is a ready-made tap.
+
 ## Sourcing the gateway inline tap (no cutting the factory loom)
 
 Both connectors are **Sumitomo NH series**, unsealed, 0.64 mm (025) terminals, natural/white. An inline
