@@ -41,9 +41,14 @@ PYTHONPATH=. .venv/bin/python bench/panda_flash.py
 ## Verify (no CAN wiring)
 
 ```bash
-PYTHONPATH=. .venv/bin/python bench/panda_bench_test.py
-# identity + health, CAN loopback bus 0 @ 500 kbps (0x7FF DE AD BE EF echo),
-# restores silent safety mode. Verified PASS 2026-12-28.
+# zbench panda backend (bench/zbench/panda.py, pyusb only — no openpilot needed)
+# needs a venv with python-can + pyusb + libusb-package; copy libusb-1.0.dylib
+# from libusb_package into site-packages/usb/ (and usb1/ if using panda python)
+cd bench && python zbench.py panda-test --yes
+# grey panda, v4 protocol, tx_mode_ok + echo_ok (0x7FF#DEADBEEF). Verified 2026-12-28.
+python zbench.py capture --interface panda --duration 3   # 0 frames, no CAN attached — correct
+# Standalone alternative via the panda Python package:
+#   PYTHONPATH=. .venv/bin/python bench/panda_bench_test.py
 ```
 
 ## With the Z1 harness in the car (2026 Z)
@@ -51,11 +56,11 @@ PYTHONPATH=. .venv/bin/python bench/panda_bench_test.py
 - Grey panda plugs into the Z1 harness's secondary OBD-II socket
   (SKU Z1-83905); pins 6/14 = Vehicle CAN-H/L. Power from USB.
   Panda bus 0 = OBD port, 500 kbps.
-- Listen-only first:
+- Listen-only first (prefer zbench — it has a panda backend):
   ```bash
-  PYTHONPATH=. .venv/bin/python bench/panda_capture.py --duration 30 --out ~/z_capture.log
+  cd bench && python zbench.py capture --interface panda --duration 30 --out logs/z_capture.log
+  python zbench.py analyze logs/z_capture.log
   ```
-  Output is candump-format → `zbench analyze ~/z_capture.log` (zbench
-  itself has no panda backend yet; it talks gs_usb/socketcan only).
+  `bench/panda_capture.py` is a standalone equivalent via the panda Python package.
 - No extra 120 Ω termination on the live bus. Wheels off ground /
   ignition-on posture for any later injection test.
