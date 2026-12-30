@@ -375,6 +375,7 @@ def cmd_replay(a) -> int:
             steer=profile, steer_id=a.steer_id, steer_hz=a.steer_hz,
             drop_logged_steer=not a.keep_logged_steer, drop_ids=drop_extra,
             status_id=a.status_id, tail_s=a.tail, rx_out_path=a.rx_out,
+            tx_out_path=a.tx_out,
         )
     finally:
         bus.shutdown()
@@ -401,6 +402,7 @@ def cmd_inject(a) -> int:
             bus, [], loop=False, duration=None if a.forever else a.duration,
             steer=profile, steer_id=a.steer_id, steer_hz=a.steer_hz,
             status_id=a.status_id, tail_s=a.tail, rx_out_path=a.rx_out,
+            tx_out_path=a.tx_out,
         )
     finally:
         bus.shutdown()
@@ -444,6 +446,7 @@ def cmd_baseline(a) -> int:
             bus, frames, duration=a.duration, steer=profile,
             steer_id=a.steer_id, steer_hz=a.steer_hz, status_id=a.status_id,
             tail_s=a.tail, rx_out_path=a.rx_out,
+            tx_out_path=a.tx_out,
         )
     finally:
         bus.shutdown()
@@ -619,6 +622,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID,
                    help="decode inbound frames on this id as 0x185 steer status (hex)")
     p.add_argument("--rx-out", default=None, help="also log received frames to this candump file")
+    p.add_argument("--tx-out", default=None, help="also log transmitted frames to this candump file")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true")
     add_bus_args(p)
@@ -634,6 +638,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--forever", action="store_true", help="ignore --duration; run until Ctrl-C")
     p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID)
     p.add_argument("--rx-out", default=None)
+    p.add_argument("--tx-out", default=None, help="also log transmitted frames to this candump file")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_inject)
@@ -646,6 +651,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tail", type=float, default=0.0)
     p.add_argument("--status-id", type=parse_hex_id, default=STEER_TORQUE_SENSOR_ID)
     p.add_argument("--rx-out", default=None)
+    p.add_argument("--tx-out", default=None, help="also log transmitted frames to this candump file")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_baseline)

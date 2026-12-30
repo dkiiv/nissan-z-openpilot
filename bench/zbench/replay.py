@@ -196,6 +196,7 @@ def run_replay(
     tail_s: float = 0.0,
     out: Callable[[str], None] = print,
     rx_out_path: Optional[str] = None,
+    tx_out_path: Optional[str] = None,
     status_callback: Optional[Callable[[float, dict], None]] = None,
     stop_event=None,
 ) -> ReplayStats:
@@ -238,15 +239,26 @@ def run_replay(
 
     stats = ReplayStats()
     rx_file = None
+    tx_file = None
     rx_channel = "rx"
+    tx_channel = "tx"
     epoch = EpochClock()
     if rx_out_path:
         from pathlib import Path
         p = Path(rx_out_path)
         p.parent.mkdir(parents=True, exist_ok=True)
         rx_file = p.open("w")
+    if tx_out_path:
+        from pathlib import Path
+        p = Path(tx_out_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tx_file = p.open("w")
     last_status_raw: Optional[bytes] = None
     hrt = _enable_high_res_timer()
+
+    def handle_tx(cid: int, data: bytes, extended: bool = False) -> None:
+        if tx_file is not None:
+            tx_file.write(format_candump(epoch.time(), cid, data, extended, tx_channel) + "\n")
 
     def handle_rx(msg) -> None:
         nonlocal last_status_raw
@@ -270,12 +282,14 @@ def run_replay(
     def send_neutral(n: int = 3) -> None:
         nonlocal steer_counter
         for _ in range(n):
+            data = build_lkas(0.0, steer_counter, lka_active=False, max_torque_nm=0.0)
             try:
                 bus.send(can.Message(
                     arbitration_id=steer_id,
-                    data=build_lkas(0.0, steer_counter, lka_active=False, max_torque_nm=0.0),
+                    data=data,
                     is_extended_id=False,
                 ))
+                handle_tx(steer_id, data)
                 stats.sent_steer += 1
             except Exception:
                 pass
@@ -286,6 +300,7 @@ def run_replay(
         angle, torque, active = steer.state(ev_t)
         data = build_lkas(angle, steer_counter, lka_active=active, max_torque_nm=torque)
         bus.send(can.Message(arbitration_id=steer_id, data=data, is_extended_id=False))
+        handle_tx(steer_id, data)
         stats.sent_steer += 1
         if active:
             stats.sent_steer_active += 1
@@ -348,6 +363,7 @@ def run_replay(
                 else:
                     bus.send(can.Message(arbitration_id=fr.arb_id, data=fr.data,
                                          is_extended_id=fr.extended))
+                    handle_tx(fr.arb_id, fr.data, fr.extended)
                     stats.sent_log += 1
             else:
                 send_steer(ev_t)
@@ -360,6 +376,8 @@ def run_replay(
         stats.elapsed_s = now() - t_start
         if rx_file is not None:
             rx_file.close()
+        if tx_file is not None:
+            tx_file.close()
         _disable_high_res_timer(hrt)
 
     return stats
